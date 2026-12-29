@@ -9,8 +9,8 @@ import httpx
 import pytest
 from typer.testing import CliRunner
 
-from cv_tailor.cli import app
-from cv_tailor.fetch_jd import detect_language, extract_job_from_html, fetch_job_url
+from pitwall.cli import app
+from pitwall.fetch_jd import detect_language, extract_job_from_html, fetch_job_url
 
 
 JSON_LD_EN_HTML = """<!DOCTYPE html>
@@ -182,10 +182,10 @@ def test_fetch_job_url_invalid_scheme_returns_blocked() -> None:
 
 def test_cli_new_with_fetch_scaffolds_application(tmp_path: Path, monkeypatch) -> None:
     # Point CLI project root to isolated tmp_path and mock fetch_job_url
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
-    monkeypatch.setattr("cv_tailor.cli._default_project_root", lambda: tmp_path)
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
+    monkeypatch.setattr("pitwall.cli._default_project_root", lambda: tmp_path)
     sample_job = extract_job_from_html(JSON_LD_EN_HTML, "https://jobs.contoso.example/123")
-    monkeypatch.setattr("cv_tailor.cli.fetch_job_url", lambda url: sample_job)
+    monkeypatch.setattr("pitwall.cli.fetch_job_url", lambda url: sample_job)
 
     runner = CliRunner()
     result = runner.invoke(
@@ -201,7 +201,7 @@ def test_cli_new_with_fetch_scaffolds_application(tmp_path: Path, monkeypatch) -
 
 
 def test_detect_doc_label_and_work_mode() -> None:
-    from cv_tailor.fetch_jd import detect_doc_label, detect_work_mode
+    from pitwall.fetch_jd import detect_doc_label, detect_work_mode
 
     assert detect_doc_label("Please attach your resume in PDF format.") == "Resume"
     assert detect_doc_label("Envía tu CV actualizado para esta vacante.") == "CV"

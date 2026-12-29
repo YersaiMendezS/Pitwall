@@ -8,9 +8,9 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-from cv_tailor.archive import create_application
-from cv_tailor.schema import STATUS_LABELS, load_status, normalize_status
-from cv_tailor.tracker import sync_tracker
+from pitwall.archive import create_application
+from pitwall.schema import STATUS_LABELS, load_status, normalize_status
+from pitwall.tracker import sync_tracker
 
 
 def test_status_normalization_aliases() -> None:
@@ -23,7 +23,7 @@ def test_status_normalization_aliases() -> None:
 
 
 def test_tracker_xlsx_structure_and_bidirectional_calc_import(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
     app_dir = create_application(
         tmp_path,
         company="IBM",
@@ -71,7 +71,7 @@ def test_tracker_xlsx_structure_and_bidirectional_calc_import(tmp_path: Path, mo
 
 
 def test_tracker_skips_locked_spreadsheet(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
     create_application(
         tmp_path,
         company="Acme",

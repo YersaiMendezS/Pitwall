@@ -13,8 +13,14 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-DEFAULT_USER_CONFIG_PATH = Path.home() / ".config" / "cv-tailor" / "config.toml"
-DEFAULT_EMAIL_CREDENTIALS_PATH = "~/.config/cv-tailor/email.env"
+DEFAULT_USER_CONFIG_PATH = Path.home() / ".config" / "pitwall" / "config.toml"
+LEGACY_USER_CONFIG_PATH = Path.home() / ".config" / "cv-tailor" / "config.toml"
+DEFAULT_EMAIL_CREDENTIALS_PATH = "~/.config/pitwall/email.env"
+LEGACY_EMAIL_CREDENTIALS_PATH = "~/.config/cv-tailor/email.env"
+
+
+def _env_get(primary: str, legacy: str) -> str:
+    return os.environ.get(primary) or os.environ.get(legacy) or ""
 
 
 AgentPreset = Literal[
@@ -72,8 +78,8 @@ class EmailCredentials:
     permission_warning: str = ""
 
 
-class CvTailorConfig(BaseModel):
-    """Runtime settings for storage, naming limits, email sync, and Google Drive export."""
+class PitWallConfig(BaseModel):
+    """Runtime settings for storage, naming limits, agent launcher, email sync, and export."""
 
     applications_dir: str = "applications"
     export_dir: str = ""
@@ -99,6 +105,10 @@ class CvTailorConfig(BaseModel):
 
     def resolve_export_dir(self) -> Path:
         return Path(self.export_dir).expanduser()
+
+
+# Backwards-compatible alias for legacy callers
+CvTailorConfig = PitWallConfig
 
 
 def _parse_env_file(path: Path) -> dict[str, str]:
@@ -134,39 +144,62 @@ def _check_credentials_permissions(path: Path) -> str:
     return ""
 
 
-def load_email_credentials(cfg: CvTailorConfig) -> EmailCredentials | None:
-    """Load read-only IMAP credentials from env vars or ~/.config/cv-tailor/email.env."""
+def load_email_credentials(cfg: PitWallConfig) -> EmailCredentials | None:
+    """Load read-only IMAP credentials from env vars or ~/.config/pitwall/email.env (with legacy fallback)."""
     if not cfg.email.enabled:
         return None
 
-    env_user = os.environ.get("CV_TAILOR_EMAIL_USER", "").strip()
-    env_pass = os.environ.get("CV_TAILOR_EMAIL_PASSWORD", "").strip()
-    env_host = os.environ.get("CV_TAILOR_IMAP_HOST", "").strip()
-    env_port = os.environ.get("CV_TAILOR_IMAP_PORT", "").strip()
-    env_mailbox = os.environ.get("CV_TAILOR_EMAIL_MAILBOX", "").strip()
+    env_user = _env_get("PITWALL_EMAIL_USER", "CV_TAILOR_EMAIL_USER").strip()
+    env_pass = _env_get("PITWALL_EMAIL_PASSWORD", "CV_TAILOR_EMAIL_PASSWORD").strip()
+    env_host = _env_get("PITWALL_IMAP_HOST", "CV_TAILOR_IMAP_HOST").strip()
+    env_port = _env_get("PITWALL_IMAP_PORT", "CV_TAILOR_IMAP_PORT").strip()
+    env_mailbox = _env_get("PITWALL_EMAIL_MAILBOX", "CV_TAILOR_EMAIL_MAILBOX").strip()
 
     creds_path = cfg.email.resolve_credentials_path()
+    explicit_env_creds = bool(_env_get("PITWALL_EMAIL_CREDENTIALS_FILE", "CV_TAILOR_EMAIL_CREDENTIALS_FILE").strip())
+    if (
+        not creds_path.exists()
+        and not explicit_env_creds
+        and cfg.email.credentials_file == DEFAULT_EMAIL_CREDENTIALS_PATH
+    ):
+        legacy_path = Path(LEGACY_EMAIL_CREDENTIALS_PATH).expanduser()
+        if legacy_path.exists():
+            creds_path = legacy_path
+
     file_vals: dict[str, str] = {}
     perm_warn = ""
     if creds_path.exists():
         file_vals = _parse_env_file(creds_path)
         perm_warn = _check_credentials_permissions(creds_path)
 
-    user = env_user or file_vals.get("CV_TAILOR_EMAIL_USER", "").strip()
-    password = env_pass or file_vals.get("CV_TAILOR_EMAIL_PASSWORD", "").strip()
+    user = env_user or (file_vals.get("PITWALL_EMAIL_USER") or file_vals.get("CV_TAILOR_EMAIL_USER") or "").strip()
+    password = (
+        env_pass
+        or (file_vals.get("PITWALL_EMAIL_PASSWORD") or file_vals.get("CV_TAILOR_EMAIL_PASSWORD") or "").strip()
+    )
     if not user or not password:
         return None
 
     # Normalize Google's 4x4 space-separated App Password format
     password = "".join(password.split())
 
-    host = env_host or file_vals.get("CV_TAILOR_IMAP_HOST", "").strip() or cfg.email.imap_host
-    port_raw = env_port or file_vals.get("CV_TAILOR_IMAP_PORT", "").strip()
+    host = (
+        env_host
+        or (file_vals.get("PITWALL_IMAP_HOST") or file_vals.get("CV_TAILOR_IMAP_HOST") or "").strip()
+        or cfg.email.imap_host
+    )
+    port_raw = (
+        env_port or (file_vals.get("PITWALL_IMAP_PORT") or file_vals.get("CV_TAILOR_IMAP_PORT") or "").strip()
+    )
     try:
         port = int(port_raw) if port_raw else cfg.email.imap_port
     except ValueError:
         port = cfg.email.imap_port
-    mailbox = env_mailbox or file_vals.get("CV_TAILOR_EMAIL_MAILBOX", "").strip() or cfg.email.mailbox
+    mailbox = (
+        env_mailbox
+        or (file_vals.get("PITWALL_EMAIL_MAILBOX") or file_vals.get("CV_TAILOR_EMAIL_MAILBOX") or "").strip()
+        or cfg.email.mailbox
+    )
     source = "environment" if (env_user and env_pass) else str(creds_path)
 
     return EmailCredentials(
@@ -194,12 +227,12 @@ def write_email_credentials(
     resolved.parent.mkdir(parents=True, exist_ok=True)
     clean_password = "".join(password.split())
     lines = [
-        "# cv-tailor read-only Gmail IMAP credentials (never commit this file)",
-        f'CV_TAILOR_EMAIL_USER="{email.strip()}"',
-        f'CV_TAILOR_EMAIL_PASSWORD="{clean_password}"',
-        f'CV_TAILOR_IMAP_HOST="{imap_host.strip()}"',
-        f'CV_TAILOR_IMAP_PORT="{imap_port}"',
-        f'CV_TAILOR_EMAIL_MAILBOX="{mailbox.strip()}"',
+        "# pitwall read-only Gmail IMAP credentials (never commit this file)",
+        f'PITWALL_EMAIL_USER="{email.strip()}"',
+        f'PITWALL_EMAIL_PASSWORD="{clean_password}"',
+        f'PITWALL_IMAP_HOST="{imap_host.strip()}"',
+        f'PITWALL_IMAP_PORT="{imap_port}"',
+        f'PITWALL_EMAIL_MAILBOX="{mailbox.strip()}"',
         "",
     ]
     # Write via os.open with 0o600 so the file is never world-readable even briefly
@@ -227,45 +260,53 @@ def load_config(
     project_root: Path,
     *,
     user_config_path: Path | None = None,
-) -> CvTailorConfig:
-    """Load config with precedence: env vars > project cv-tailor.toml > user config > defaults."""
+) -> PitWallConfig:
+    """Load config with precedence: env vars > pitwall.toml > legacy cv-tailor.toml > user config > defaults."""
     merged: dict = {}
-    u_cfg = user_config_path or DEFAULT_USER_CONFIG_PATH
-    for source in (_load_toml(u_cfg), _load_toml(project_root / "cv-tailor.toml")):
-        for key, value in source.items():
+    sources: list[Path] = []
+    if user_config_path is not None:
+        sources.append(user_config_path)
+    else:
+        if not DEFAULT_USER_CONFIG_PATH.exists() and LEGACY_USER_CONFIG_PATH.exists():
+            sources.append(LEGACY_USER_CONFIG_PATH)
+        sources.append(DEFAULT_USER_CONFIG_PATH)
+    sources.extend([project_root / "cv-tailor.toml", project_root / "pitwall.toml"])
+
+    for src_path in sources:
+        for key, value in _load_toml(src_path).items():
             if key in ("email", "agent") and isinstance(value, dict) and isinstance(merged.get(key), dict):
                 merged[key] = {**merged[key], **value}
             else:
                 merged[key] = value
 
-    if env_apps := os.environ.get("CV_TAILOR_APPLICATIONS_DIR"):
+    if env_apps := _env_get("PITWALL_APPLICATIONS_DIR", "CV_TAILOR_APPLICATIONS_DIR"):
         merged["applications_dir"] = env_apps
-    if env_export := os.environ.get("CV_TAILOR_EXPORT_DIR"):
+    if env_export := _env_get("PITWALL_EXPORT_DIR", "CV_TAILOR_EXPORT_DIR"):
         merged["export_dir"] = env_export
         if "export_enabled" not in merged:
             merged["export_enabled"] = True
-    if os.environ.get("CV_TAILOR_DISABLE_EXPORT", "").strip().lower() in ("1", "true", "yes"):
+    if _env_get("PITWALL_DISABLE_EXPORT", "CV_TAILOR_DISABLE_EXPORT").strip().lower() in ("1", "true", "yes"):
         merged["export_enabled"] = False
-    if os.environ.get("CV_TAILOR_DISABLE_EMAIL", "").strip().lower() in ("1", "true", "yes"):
+    if _env_get("PITWALL_DISABLE_EMAIL", "CV_TAILOR_DISABLE_EMAIL").strip().lower() in ("1", "true", "yes"):
         merged["email"] = {**(merged.get("email") if isinstance(merged.get("email"), dict) else {}), "enabled": False}
-    if env_creds := os.environ.get("CV_TAILOR_EMAIL_CREDENTIALS_FILE"):
+    if env_creds := _env_get("PITWALL_EMAIL_CREDENTIALS_FILE", "CV_TAILOR_EMAIL_CREDENTIALS_FILE"):
         merged["email"] = {
             **(merged.get("email") if isinstance(merged.get("email"), dict) else {}),
             "credentials_file": env_creds,
         }
 
-    if env_agent := os.environ.get("CV_TAILOR_AGENT_PRESET", "").strip().lower():
+    if env_agent := _env_get("PITWALL_AGENT_PRESET", "CV_TAILOR_AGENT_PRESET").strip().lower():
         merged["agent"] = {
             **(merged.get("agent") if isinstance(merged.get("agent"), dict) else {}),
             "preset": env_agent,
         }
-    if env_term := os.environ.get("CV_TAILOR_AGENT_TERMINAL", "").strip():
+    if env_term := _env_get("PITWALL_AGENT_TERMINAL", "CV_TAILOR_AGENT_TERMINAL").strip():
         merged["agent"] = {
             **(merged.get("agent") if isinstance(merged.get("agent"), dict) else {}),
             "terminal": env_term,
         }
 
-    return CvTailorConfig.model_validate(merged)
+    return PitWallConfig.model_validate(merged)
 
 
 def _format_agent_toml_block(agent: AgentConfig) -> str:

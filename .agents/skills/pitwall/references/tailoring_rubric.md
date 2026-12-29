@@ -40,7 +40,7 @@
 
 ## 4. One-Page Density Budget
 
-Target a balanced, readable **single US Letter page** (enforced automatically by `cv-tailor build`):
+Target a balanced, readable **single US Letter page** (enforced automatically by `pitwall build`):
 - **Header Title**: Single clean role title (10–35 chars).
 - **Summary**: 2–3 narrative sentences (~240–390 chars).
 - **Skills**: 4–5 compact lines max, ordered by JD priority (omit irrelevant categories unless they genuinely differentiate).

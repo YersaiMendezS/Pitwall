@@ -8,9 +8,9 @@ import re
 
 from pypdf import PdfReader
 
-from cv_tailor.fetch_jd import detect_language
-from cv_tailor.formatting import SECTION_LABELS, normalize_skill_key
-from cv_tailor.schema import CoverLetter, MasterCV, TailoredCV
+from pitwall.fetch_jd import detect_language
+from pitwall.formatting import SECTION_LABELS, normalize_skill_key
+from pitwall.schema import CoverLetter, MasterCV, TailoredCV
 
 PLACEHOLDER_PATTERN = re.compile(
     r"(\[(?:company|role|position|date|name|hiring manager|your [^\]]+)\]|"

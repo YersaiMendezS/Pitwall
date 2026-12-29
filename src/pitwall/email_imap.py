@@ -22,7 +22,7 @@ from typing import Iterable
 
 from bs4 import BeautifulSoup
 
-from cv_tailor.config import EmailCredentials
+from pitwall.config import EmailCredentials
 
 # Recognized job boards & ATS sender domains for fast candidate pre-filtering
 KNOWN_JOB_DOMAINS: tuple[str, ...] = (

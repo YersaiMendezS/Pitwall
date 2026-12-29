@@ -7,10 +7,10 @@ from pathlib import Path
 import yaml
 from typer.testing import CliRunner
 
-from cv_tailor.archive import export_application_to_drive, migrate_applications
-from cv_tailor.cli import app
-from cv_tailor.config import check_export_mount
-from cv_tailor.schema import load_status
+from pitwall.archive import export_application_to_drive, migrate_applications
+from pitwall.cli import app
+from pitwall.config import check_export_mount
+from pitwall.schema import load_status
 from test_verify import MASTER_PATH, _sample_en_tailored_dict
 
 
@@ -23,7 +23,7 @@ def test_mount_safety_blocks_unmounted_googledrive_path(tmp_path: Path) -> None:
 
 def test_export_to_drive_mirrors_flat_files_and_prunes_stale(tmp_path: Path, monkeypatch) -> None:
     export_root = tmp_path / "drive_export"
-    monkeypatch.setenv("CV_TAILOR_EXPORT_DIR", str(export_root))
+    monkeypatch.setenv("PITWALL_EXPORT_DIR", str(export_root))
 
     app_dir = tmp_path / "applications" / "2026-12" / "ibm_qa-test-developer"
     dist = app_dir / "dist"
@@ -64,7 +64,7 @@ def test_export_to_drive_mirrors_flat_files_and_prunes_stale(tmp_path: Path, mon
 
 def test_export_to_drive_handles_oserror_gracefully(tmp_path: Path, monkeypatch) -> None:
     export_root = tmp_path / "drive_export"
-    monkeypatch.setenv("CV_TAILOR_EXPORT_DIR", str(export_root))
+    monkeypatch.setenv("PITWALL_EXPORT_DIR", str(export_root))
 
     app_dir = tmp_path / "applications" / "2026-12" / "ibm_qa-test-developer"
     dist = app_dir / "dist"
@@ -85,8 +85,8 @@ def test_export_to_drive_handles_oserror_gracefully(tmp_path: Path, monkeypatch)
 
 def test_build_preserves_sent_status_and_cleans_stale_dist(tmp_path: Path, monkeypatch) -> None:
     export_root = tmp_path / "drive_export"
-    monkeypatch.setenv("CV_TAILOR_EXPORT_DIR", str(export_root))
-    monkeypatch.setattr("cv_tailor.cli._default_project_root", lambda: tmp_path)
+    monkeypatch.setenv("PITWALL_EXPORT_DIR", str(export_root))
+    monkeypatch.setattr("pitwall.cli._default_project_root", lambda: tmp_path)
 
     app_dir = tmp_path / "applications" / "2026-11" / "contoso-cloud_junior-net-backend-developer"
     dist = app_dir / "dist"
@@ -127,7 +127,7 @@ def test_build_preserves_sent_status_and_cleans_stale_dist(tmp_path: Path, monke
 
 def test_migrate_legacy_folders_dry_run_and_apply(tmp_path: Path, monkeypatch) -> None:
     export_root = tmp_path / "drive_export"
-    monkeypatch.setenv("CV_TAILOR_EXPORT_DIR", str(export_root))
+    monkeypatch.setenv("PITWALL_EXPORT_DIR", str(export_root))
 
     legacy = tmp_path / "applications" / "2026-11-28_ttec_specialist-wfm-real-time"
     dist = legacy / "dist"
@@ -172,8 +172,8 @@ def test_migrate_legacy_folders_dry_run_and_apply(tmp_path: Path, monkeypatch) -
 
 
 def test_default_config_skips_export_safely(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.delenv("CV_TAILOR_EXPORT_DIR", raising=False)
-    monkeypatch.delenv("CV_TAILOR_DISABLE_EXPORT", raising=False)
+    monkeypatch.delenv("PITWALL_EXPORT_DIR", raising=False)
+    monkeypatch.delenv("PITWALL_DISABLE_EXPORT", raising=False)
 
     app_dir = tmp_path / "applications" / "2026-12" / "acme_backend-dev"
     dist = app_dir / "dist"

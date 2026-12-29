@@ -12,30 +12,30 @@ from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, Field
 
-from cv_tailor.archive import (
+from pitwall.archive import (
     app_id_for,
     applications_root,
     create_application,
     resolve_application_dir,
     update_status_file,
 )
-from cv_tailor.config import CvTailorConfig, EmailCredentials, load_config, load_email_credentials
-from cv_tailor.email_classifier import (
+from pitwall.config import PitWallConfig, EmailCredentials, load_config, load_email_credentials
+from pitwall.email_classifier import (
     classify_email,
     evaluate_status_transition,
     extract_untracked_app_hint,
     match_email_to_applications,
 )
-from cv_tailor.email_imap import EmailMessageRecord, ImapFetchBatch, fetch_recent_job_emails
-from cv_tailor.formatting import Lang
-from cv_tailor.schema import (
+from pitwall.email_imap import EmailMessageRecord, ImapFetchBatch, fetch_recent_job_emails
+from pitwall.formatting import Lang
+from pitwall.schema import (
     ApplicationStatusValue,
     STATUS_LABELS,
     SUBMITTED_STATUSES,
     load_status,
     normalize_status,
 )
-from cv_tailor.tracker import collect_tracker_rows, sync_tracker
+from pitwall.tracker import collect_tracker_rows, sync_tracker
 
 EMAIL_STATE_FILENAME = ".email_state.json"
 EMAIL_QUEUE_FILENAME = ".email_queue.json"
@@ -241,7 +241,7 @@ def _gmail_url(gmail_id: str) -> str:
 def sync_email(
     project_root: Path,
     *,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
     days: int | None = None,
     dry_run: bool = False,
     auto_apply: bool = True,
@@ -257,7 +257,7 @@ def sync_email(
     creds = creds_override or load_email_credentials(cfg)
     if creds is None:
         raise RuntimeError(
-            "Email sync is not configured. Run 'cv-tailor email-setup' to configure read-only Gmail IMAP credentials."
+            "Email sync is not configured. Run 'pitwall email-setup' to configure read-only Gmail IMAP credentials."
         )
     if creds.permission_warning:
         report.warnings.append(creds.permission_warning)
@@ -527,7 +527,7 @@ def approve_suggestion(
     project_root: Path,
     suggestion_id: str,
     *,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
     app_id: str | None = None,
     status: str | None = None,
     company: str | None = None,
@@ -646,7 +646,7 @@ def dismiss_suggestion(
     project_root: Path,
     suggestion_id: str,
     *,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> EmailSuggestion:
     """Dismiss a pending email suggestion so it won't be re-queued."""
     cfg = config or load_config(project_root)
@@ -684,7 +684,7 @@ def dismiss_suggestion(
 def get_email_dashboard_summary(
     project_root: Path,
     *,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> dict[str, Any]:
     """Build JSON payload describing email sync configuration, pending queue, and recent audit."""
     cfg = config or load_config(project_root)

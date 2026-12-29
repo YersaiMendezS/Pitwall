@@ -1,8 +1,9 @@
-# cv-tailor configuration template
-# Copy to cv-tailor.toml and customize for your local setup.
+# PitWall configuration template
+# Copy to pitwall.toml and customize for your local setup.
 # Environment overrides:
-#   CV_TAILOR_EXPORT_DIR, CV_TAILOR_APPLICATIONS_DIR,
-#   CV_TAILOR_DISABLE_EXPORT, CV_TAILOR_DISABLE_EMAIL
+#   PITWALL_EXPORT_DIR, PITWALL_APPLICATIONS_DIR,
+#   PITWALL_DISABLE_EXPORT, PITWALL_DISABLE_EMAIL,
+#   PITWALL_AGENT_PRESET, PITWALL_AGENT_TERMINAL
 
 applications_dir = "applications"
 # Optional cloud/sync export directory (e.g., "~/GoogleDrive/you@example.com/Applications")
@@ -46,7 +47,7 @@ browser_tool = "auto"
 
 [email]
 # Strict read-only IMAP sync (never sends, replies, deletes, or marks emails read).
-# Credentials are stored outside this repo in ~/.config/cv-tailor/email.env (chmod 600).
+# Credentials are stored outside this repo in ~/.config/pitwall/email.env (chmod 600).
 enabled = false
 imap_host = "imap.gmail.com"
 imap_port = 993
@@ -55,4 +56,4 @@ lookback_days = 14
 max_messages_per_sync = 200
 auto_apply_statuses = ["received", "viewed"]
 auto_apply_min_confidence = 0.85
-credentials_file = "~/.config/cv-tailor/email.env"
+credentials_file = "~/.config/pitwall/email.env"

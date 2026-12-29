@@ -10,14 +10,14 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
-from cv_tailor.formatting import (
+from pitwall.formatting import (
     SECTION_LABELS,
     display_url,
     format_date_range,
     format_iso_date,
     format_ym,
 )
-from cv_tailor.schema import CoverLetter, TailoredCV
+from pitwall.schema import CoverLetter, TailoredCV
 
 NAVY = RGBColor(0x1B, 0x36, 0x5D)
 SLATE_DARK = RGBColor(0x10, 0x2A, 0x43)

@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from cv_tailor.schema import PersonalInfo, TailoredContact, load_master_cv
-from cv_tailor.verify import build_allowed_skills_index
+from pitwall.schema import PersonalInfo, TailoredContact, load_master_cv
+from pitwall.verify import build_allowed_skills_index
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MASTER_PATH = PROJECT_ROOT / "data" / "master_cv.example.yaml"

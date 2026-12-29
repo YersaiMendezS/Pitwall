@@ -1,4 +1,4 @@
-"""Local interactive HTTP dashboard server for cv-tailor."""
+"""Local interactive HTTP dashboard server for pitwall."""
 
 from __future__ import annotations
 
@@ -16,26 +16,26 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from cv_tailor.archive import (
+from pitwall.archive import (
     applications_root,
     export_all_to_drive,
     resolve_application_dir,
     update_status_file,
 )
-from cv_tailor.config import (
+from pitwall.config import (
     AgentConfig,
     check_export_mount,
     load_config,
     load_email_credentials,
     save_agent_config,
 )
-from cv_tailor.email_sync import (
+from pitwall.email_sync import (
     approve_suggestion,
     dismiss_suggestion,
     get_email_dashboard_summary,
     sync_email,
 )
-from cv_tailor.job_hunt import (
+from pitwall.job_hunt import (
     JOB_HUNT_PLATFORMS,
     build_apply_prompt,
     build_blocker_resume_prompt,
@@ -44,8 +44,8 @@ from cv_tailor.job_hunt import (
     make_scan_session_title,
     resolve_agent,
 )
-from cv_tailor.markdown_render import render_markdown_html
-from cv_tailor.scan_state import (
+from pitwall.markdown_render import render_markdown_html
+from pitwall.scan_state import (
     add_custom_title,
     add_scan_blocker,
     clear_scan_results,
@@ -59,17 +59,17 @@ from cv_tailor.scan_state import (
     update_scan_job_state,
     upsert_scan_results,
 )
-from cv_tailor.schema import STATUS_LABELS, STATUS_ORDER, SUBMITTED_STATUSES
-from cv_tailor.tracker import TrackerRow, collect_tracker_rows, sync_tracker
+from pitwall.schema import STATUS_LABELS, STATUS_ORDER, SUBMITTED_STATUSES
+from pitwall.tracker import TrackerRow, collect_tracker_rows, sync_tracker
 
 TEMPLATE_PATH = Path(__file__).parent / "templates" / "dashboard.html"
 MAX_REQUEST_BODY_BYTES = 2 * 1024 * 1024
 _LOCAL_HOSTS: set[str] = {"127.0.0.1", "localhost", "::1"}
-_CSRF_HEADER = "X-CV-Tailor-Token"
+_CSRF_HEADER = "X-PitWall-Token"
 
 
 def _package_code_fingerprint() -> str:
-    """Compute a fingerprint of Python modules in cv_tailor so stale servers can be detected."""
+    """Compute a fingerprint of Python modules in pitwall so stale servers can be detected."""
     h = hashlib.sha1()
     for py_path in sorted(Path(__file__).parent.glob("*.py")):
         try:
@@ -389,7 +389,7 @@ def _sanitize_disposition_filename(name: str) -> str:
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
-    """HTTP request handler for the cv-tailor dashboard and JSON API."""
+    """HTTP request handler for the pitwall dashboard and JSON API."""
 
     def __init__(self, *args: Any, project_root: Path, **kwargs: Any) -> None:
         self.project_root = project_root
@@ -698,7 +698,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "browser_tool": str(body.get("browser_tool") or cfg.agent.browser_tool),
                     }
                 )
-                save_agent_config(self.project_root / "cv-tailor.toml", new_agent)
+                save_agent_config(self.project_root / "pitwall.toml", new_agent)
             except Exception as exc:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                 return
@@ -745,7 +745,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     HTTPStatus.OK,
                     {
                         "skipped": True,
-                        "message": "Email sync not configured — run 'cv-tailor email-setup'",
+                        "message": "Email sync not configured — run 'pitwall email-setup'",
                         "state": build_dashboard_payload(self.project_root),
                     },
                 )

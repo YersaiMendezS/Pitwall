@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from cv_tailor.schema import CoverLetter, TailoredCV, load_master_cv
-from cv_tailor.verify import verify_cover_letter, verify_tailored_cv
+from pitwall.schema import CoverLetter, TailoredCV, load_master_cv
+from pitwall.verify import verify_cover_letter, verify_tailored_cv
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MASTER_PATH = PROJECT_ROOT / "data" / "master_cv.example.yaml"

@@ -1,7 +1,7 @@
 ---
 name: job-hunting-prompts
 description: >-
-  Bilingual (EN/ES) job-hunting toolkit extending cv-tailor with 7 recruiter-grade
+  Bilingual (EN/ES) job-hunting toolkit extending pitwall with 7 recruiter-grade
   workflows grounded in data/master_cv.yaml and strict zero-fabrication guardrails:
   (1) results-oriented CV bullet rewriting, (2) ATS and 2026 sector keyword
   optimization, (3) LinkedIn headline and 2-line value-proposition summary,
@@ -20,9 +20,9 @@ Master CV source of truth: `data/master_cv.yaml`
 Original EN/ES prompt reference: [references/prompt_catalog.md](./references/prompt_catalog.md)
 
 Companion skill rules to respect whenever editing or critiquing CV/cover letter content:
-- [../cv-tailor/SKILL.md](../cv-tailor/SKILL.md) — Full tailoring, verification, PDF/DOCX build, Drive export, and tracker workflow.
-- [../cv-tailor/references/header_title_rules.md](../cv-tailor/references/header_title_rules.md) — Strict CV header title rules.
-- [../cv-tailor/references/tailoring_rubric.md](../cv-tailor/references/tailoring_rubric.md) — Zero-fabrication truthfulness rules, narrative summary rules, section ordering, and bilingual conventions.
+- [../pitwall/SKILL.md](../pitwall/SKILL.md) — Full tailoring, verification, PDF/DOCX build, Drive export, and tracker workflow.
+- [../pitwall/references/header_title_rules.md](../pitwall/references/header_title_rules.md) — Strict CV header title rules.
+- [../pitwall/references/tailoring_rubric.md](../pitwall/references/tailoring_rubric.md) — Zero-fabrication truthfulness rules, narrative summary rules, section ordering, and bilingual conventions.
 
 ---
 
@@ -35,7 +35,7 @@ Companion skill rules to respect whenever editing or critiquing CV/cover letter 
    - Never invent percentages, time saved, revenue/user numbers, companies, job titles, dates, degrees, certifications, or unverified technical skills.
    - When a workflow asks for quantifiable impact (Prompt 1) or sector keywords (Prompt 2), **never fabricate numbers or inject missing tools** into CV bullets. Instead:
      - Emphasize verified scope, engineering rigor, and real outcomes from `master_cv.yaml`.
-     - Explicitly ask the user for any real metrics worth adding (e.g., team size, deployment cadence, latency/load improvements), and if confirmed, update `data/master_cv.yaml` and run `uv run cv-tailor validate-master`.
+     - Explicitly ask the user for any real metrics worth adding (e.g., team size, deployment cadence, latency/load improvements), and if confirmed, update `data/master_cv.yaml` and run `uv run pitwall validate-master`.
      - List missing high-value JD/industry keywords honestly under **Skill Gaps / Learning Priorities**.
 3. **Bilingual Conventions (EN / ES)**
    - Match the language of the user's request or the target job posting (`en` or `es`). If the user asks for both, deliver both cleanly.
@@ -46,7 +46,7 @@ Companion skill rules to respect whenever editing or critiquing CV/cover letter 
 
 ## The 7 Workflows
 
-### A. CV & Cover Letter Workflows (Integrated with `cv-tailor`)
+### A. CV & Cover Letter Workflows (Integrated with `pitwall`)
 
 #### 1. Rewrite with Results / Reescribir con resultados
 - **Goal**: Act as a senior recruiter auditing the candidate's CV bullets for `[position]`, turning passive responsibilities into sharp, outcome-focused achievements.
@@ -62,19 +62,19 @@ Companion skill rules to respect whenever editing or critiquing CV/cover letter 
   2. Map high-value 2026 keywords for `[job title]` + `[industry]` against `master_cv.yaml` (`skills`, `aliases`, `experience`, `projects`, `certifications`):
      - **Verified Keywords to Surface**: Already supported in `master_cv.yaml` — show exact phrasing and where to place them (skills category, summary, or specific `source_bullet_id`).
      - **Honest Keyword Gaps**: Common in the sector but absent from `master_cv.yaml` — do NOT add them to the CV; note how to bridge or position adjacent skills honestly.
-  3. Flag any ATS formatting risks (if auditing an existing application, confirm `cv-tailor build` ATS extraction and 1-page check pass).
+  3. Flag any ATS formatting risks (if auditing an existing application, confirm `pitwall build` ATS extraction and 1-page check pass).
 
 #### 4. Impact-Oriented Cover Letter / Carta de presentación orientada a impacto
 - **Goal**: Write a concise, compelling cover letter for `[company]` connecting the candidate's verified experience to a concrete need of the role.
 - **Steps**:
   1. Follow the cover letter rules in `tailoring_rubric.md` (1 page, 3–4 short paragraphs, ~220–320 words, zero fluff, zero fabrication).
   2. Anchor on 2–3 verified projects/roles from `master_cv.yaml` that directly address the company's real technical or operational need.
-  3. If building deliverables for an application folder, write `<app-dir>/cover_letter.yaml` and run `.venv/bin/cv-tailor build "<app-dir>"` via the `cv-tailor` skill. Otherwise deliver the ready-to-use letter directly in chat.
+  3. If building deliverables for an application folder, write `<app-dir>/cover_letter.yaml` and run `.venv/bin/pitwall build "<app-dir>"` via the `pitwall` skill. Otherwise deliver the ready-to-use letter directly in chat.
 
 #### 5. Quick Adaptation per Offer / Adaptación rápida por oferta
 - **Goal**: Adapt the candidate's CV to a pasted job description, prioritizing action verbs, verified outcomes, and role alignment.
 - **Routing**:
-  - **Default (full deliverables)**: Delegate to the full `cv-tailor` skill workflow (`new` → `tailored_cv.yaml` + `cover_letter.yaml` + `report.md` → `.venv/bin/cv-tailor build`) so PDF/DOCX, truthfulness verification, ATS checks, Drive export, and tracker updates all run automatically.
+  - **Default (full deliverables)**: Delegate to the full `pitwall` skill workflow (`new` → `tailored_cv.yaml` + `cover_letter.yaml` + `report.md` → `.venv/bin/pitwall build`) so PDF/DOCX, truthfulness verification, ATS checks, Drive export, and tracker updates all run automatically.
   - **Chat-only quick draft** (only if the user explicitly asks for a quick text draft without building files): Produce the adapted summary, prioritized skills, and tailored bullets strictly from `master_cv.yaml`, obeying `header_title_rules.md` and `tailoring_rubric.md`.
 
 ---

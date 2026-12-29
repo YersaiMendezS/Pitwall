@@ -15,8 +15,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
-from cv_tailor.config import AgentConfig, CvTailorConfig
-from cv_tailor.scan_state import load_scan_state, record_scan_session
+from pitwall.config import AgentConfig, PitWallConfig
+from pitwall.scan_state import load_scan_state, record_scan_session
 
 JOB_HUNT_PLATFORMS: list[dict[str, Any]] = [
     {
@@ -25,8 +25,7 @@ JOB_HUNT_PLATFORMS: list[dict[str, Any]] = [
         "url": "https://www.linkedin.com/jobs/",
         "domain": "linkedin.com",
         "default_checked": True,
-        "team_color": "#3671C6",
-        "team_name": "Red Bull",
+        "accent_color": "#3671C6",
     },
     {
         "id": "indeed",
@@ -34,8 +33,7 @@ JOB_HUNT_PLATFORMS: list[dict[str, Any]] = [
         "url": "https://mx.indeed.com/",
         "domain": "mx.indeed.com",
         "default_checked": True,
-        "team_color": "#27F4D2",
-        "team_name": "Mercedes",
+        "accent_color": "#27F4D2",
     },
     {
         "id": "computrabajo",
@@ -43,8 +41,7 @@ JOB_HUNT_PLATFORMS: list[dict[str, Any]] = [
         "url": "https://mx.computrabajo.com/",
         "domain": "mx.computrabajo.com",
         "default_checked": True,
-        "team_color": "#FF8000",
-        "team_name": "McLaren",
+        "accent_color": "#FF8000",
     },
     {
         "id": "occ",
@@ -52,8 +49,7 @@ JOB_HUNT_PLATFORMS: list[dict[str, Any]] = [
         "url": "https://www.occ.com.mx/",
         "domain": "occ.com.mx",
         "default_checked": True,
-        "team_color": "#E8002D",
-        "team_name": "Ferrari",
+        "accent_color": "#E8002D",
     },
     {
         "id": "portal_empleo",
@@ -61,8 +57,7 @@ JOB_HUNT_PLATFORMS: list[dict[str, Any]] = [
         "url": "https://www.empleo.gob.mx/PortalDigital",
         "domain": "empleo.gob.mx",
         "default_checked": False,
-        "team_color": "#229971",
-        "team_name": "Aston Martin",
+        "accent_color": "#229971",
     },
     {
         "id": "wellfound",
@@ -70,8 +65,7 @@ JOB_HUNT_PLATFORMS: list[dict[str, Any]] = [
         "url": "https://wellfound.com/jobs",
         "domain": "wellfound.com",
         "default_checked": False,
-        "team_color": "#FF87BC",
-        "team_name": "Alpine",
+        "accent_color": "#FF87BC",
     },
     {
         "id": "getonbrd",
@@ -79,8 +73,7 @@ JOB_HUNT_PLATFORMS: list[dict[str, Any]] = [
         "url": "https://www.getonbrd.com/",
         "domain": "getonbrd.com",
         "default_checked": False,
-        "team_color": "#64C4FF",
-        "team_name": "Williams",
+        "accent_color": "#64C4FF",
     },
     {
         "id": "glassdoor",
@@ -88,8 +81,7 @@ JOB_HUNT_PLATFORMS: list[dict[str, Any]] = [
         "url": "https://www.glassdoor.com.mx/Job/",
         "domain": "glassdoor.com.mx",
         "default_checked": False,
-        "team_color": "#52E252",
-        "team_name": "Kick Sauber",
+        "accent_color": "#52E252",
     },
 ]
 
@@ -463,7 +455,7 @@ def sync_runtime_scan_session(
     title: str = "",
     rename: bool = True,
     env: Mapping[str, str] | None = None,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> dict[str, Any]:
     """Capture the active agent session ID into .scan_state.json and rename the conversation if supported."""
     runtime_agent, runtime_id = detect_runtime_session(env)
@@ -510,7 +502,7 @@ def _browser_instruction(browser_tool: str, *, context: str) -> str:
         if context == "apply":
             return (
                 "For each job above, open/inspect the posting URL in Brave via `brave-devtools`, tailor and build a "
-                "verified 1-page CV + Cover Letter via `cv-tailor` (if not already built), and complete the application form."
+                "verified 1-page CV + Cover Letter via `pitwall` (if not already built), and complete the application form."
             )
         return "Use `brave-devtools` to locate or open the portal URL in Brave and verify the sign-in / input is ready."
     if browser_tool == "playwright":
@@ -519,7 +511,7 @@ def _browser_instruction(browser_tool: str, *, context: str) -> str:
         if context == "apply":
             return (
                 "For each job above, open/inspect the posting URL with Playwright, tailor and build a "
-                "verified 1-page CV + Cover Letter via `cv-tailor` (if not already built), and complete the application form."
+                "verified 1-page CV + Cover Letter via `pitwall` (if not already built), and complete the application form."
             )
         return "Use Playwright to locate or open the portal URL and verify the sign-in / input is ready."
     if browser_tool == "chrome-devtools":
@@ -528,20 +520,20 @@ def _browser_instruction(browser_tool: str, *, context: str) -> str:
         if context == "apply":
             return (
                 "For each job above, open/inspect the posting URL via `chrome-devtools`, tailor and build a "
-                "verified 1-page CV + Cover Letter via `cv-tailor` (if not already built), and complete the application form."
+                "verified 1-page CV + Cover Letter via `pitwall` (if not already built), and complete the application form."
             )
         return "Use `chrome-devtools` to locate or open the portal URL and verify the sign-in / input is ready."
 
     # auto / manual
     if context == "scan":
         return (
-            "Use your available browser MCP tool (or `.venv/bin/cv-tailor fetch-jd` for public career pages) "
+            "Use your available browser MCP tool (or `.venv/bin/pitwall fetch-jd` for public career pages) "
             "to inspect the selected platforms above."
         )
     if context == "apply":
         return (
-            "For each job above, inspect the posting URL (via your browser tool, `cv-tailor fetch-jd`, or pasted JD), "
-            "tailor and build a verified 1-page CV + Cover Letter via `cv-tailor` (if not already built), and complete "
+            "For each job above, inspect the posting URL (via your browser tool, `pitwall fetch-jd`, or pasted JD), "
+            "tailor and build a verified 1-page CV + Cover Letter via `pitwall` (if not already built), and complete "
             "the application form."
         )
     return "Use your browser tool (if available) to locate or open the portal URL and verify the sign-in / input is ready."
@@ -601,7 +593,7 @@ def build_job_hunt_prompt(
     elif mode_key == "tailor":
         mode_step = (
             "7. **Output (Tailor Mode)**: Publish all strong matches and notable near-misses to PitWall via "
-            "`scan-save`, tailor ATS-friendly CV + Cover Letter drafts using `cv-tailor` for the strong matches "
+            "`scan-save`, tailor ATS-friendly CV + Cover Letter drafts using `pitwall` for the strong matches "
             "(>=80% fit), and let me review and click Apply in PitWall."
         )
     else:
@@ -635,13 +627,13 @@ def build_job_hunt_prompt(
             "",
             "### Required Workflow",
             f"0. Register and title this scan session in PitWall immediately:\n"
-            f'   `.venv/bin/cv-tailor scan-session --title "{eff_title}"`',
+            f'   `.venv/bin/pitwall scan-session --title "{eff_title}"`',
             "1. Read `data/master_cv.yaml` and follow the `job-search-expander` skill (if installed).",
             "2. Read `applications/index.csv` first and skip any company + role I have already applied to.",
             f"3. {_browser_instruction(browser_tool, context='scan')}",
             "4. **Login / Anti-Bot / Questionnaire Guardrail**: If any site hits a login wall, CAPTCHA, or "
             "screening questionnaire needing my input, do NOT bypass it—report it to PitWall right away:\n"
-            '   `.venv/bin/cv-tailor scan-blocker --kind <login|questionnaire|captcha|manual_input> --url "<URL>" '
+            '   `.venv/bin/pitwall scan-blocker --kind <login|questionnaire|captcha|manual_input> --url "<URL>" '
             '--company "<Company>" --role "<Role>" --platform "<Platform>" --title "<Short Title>" '
             '--message "<Exact instructions or questions>" --wait`\n'
             "   (PitWall notifies me with an Open Site button and a Continue button to resume you.)",
@@ -650,7 +642,7 @@ def build_job_hunt_prompt(
             "(`bucket: \"near_miss\"`, typically 70–79% or slight gaps/doubts) with clear `doubts` notes.",
             "6. **MANDATORY — Publish Results to PitWall BEFORE your final reply**: Write the scan results JSON "
             "(all Strong Matches and Notable Near-Misses) to `/tmp/pitwall_scan.json` and run:\n"
-            "   `.venv/bin/cv-tailor scan-save --json-file /tmp/pitwall_scan.json`\n"
+            "   `.venv/bin/pitwall scan-save --json-file /tmp/pitwall_scan.json`\n"
             "   Confirm exit code 0 so the PitWall Race Control tab displays every Strong Match and Notable Near-Miss automatically.\n"
             f"   JSON shape: `{_SCAN_JSON_EXAMPLE}`",
             mode_step,
@@ -714,13 +706,13 @@ def build_apply_prompt(
             f"2. {_browser_instruction(browser_tool, context='apply')}",
             "3. **Pit-Stop Blocker Rule (Login / CAPTCHA / Questionnaire)**: Whenever a site needs sign-in, CAPTCHA "
             "verification, or screening questionnaire answers from me, pause on that job and notify PitWall:\n"
-            '   `.venv/bin/cv-tailor scan-blocker --job-id <JOB_ID> --kind <login|questionnaire|captcha|manual_input> '
+            '   `.venv/bin/pitwall scan-blocker --job-id <JOB_ID> --kind <login|questionnaire|captcha|manual_input> '
             '--url "<CURRENT_TAB_URL>" --company "<Company>" --role "<Role>" --platform "<Platform>" '
             '--title "<Short Title>" --message "<Questions or login instruction>" --wait`\n'
             "   Wait for me to sign in / answer in PitWall and click **Continue** (never bypass logins or CAPTCHAs).",
             "4. Once an application is submitted, update both PitWall and the tracker:\n"
-            '   `.venv/bin/cv-tailor scan-mark --job-id <JOB_ID> --state applied --app-id "<YYYY-MM/company_role>"`\n'
-            '   and `.venv/bin/cv-tailor set-status "<YYYY-MM/company_role>" --status sent --notes "Applied via <Platform>"`.',
+            '   `.venv/bin/pitwall scan-mark --job-id <JOB_ID> --state applied --app-id "<YYYY-MM/company_role>"`\n'
+            '   and `.venv/bin/pitwall set-status "<YYYY-MM/company_role>" --status sent --notes "Applied via <Platform>"`.',
         ]
     )
     return "\n".join(lines)
@@ -765,9 +757,9 @@ def build_blocker_resume_prompt(
             "",
             "### Next Steps",
             f"1. {_browser_instruction(browser_tool, context='resume')}",
-            "2. Read `data/master_cv.yaml` and attach/use the tailored CV & Cover Letter in `applications/` (or build one via `cv-tailor` if not yet built).",
+            "2. Read `data/master_cv.yaml` and attach/use the tailored CV & Cover Letter in `applications/` (or build one via `pitwall` if not yet built).",
             "3. Complete and submit the application (or trigger another `scan-blocker --wait` if a new question arises).",
-            f"4. After submitting, mark the blocker resolved: `.venv/bin/cv-tailor scan-blocker-resolve {blk_id} --applied`.",
+            f"4. After submitting, mark the blocker resolved: `.venv/bin/pitwall scan-blocker-resolve {blk_id} --applied`.",
         ]
     )
     return "\n".join(lines)
@@ -916,7 +908,7 @@ def _build_terminal_argv(
     raise FileNotFoundError(
         "No supported terminal emulator found (foot, omarchy-launch-terminal, alacritty, kitty, "
         "ghostty, wezterm, gnome-terminal, konsole, xfce4-terminal). "
-        "Set terminal in cv-tailor.toml or switch agent preset to 'clipboard'."
+        "Set terminal in pitwall.toml or switch agent preset to 'clipboard'."
     )
 
 
@@ -958,7 +950,7 @@ def launch_agent_session(
     if not resolved["available"]:
         raise FileNotFoundError(
             f"Configured agent '{resolved['name']}' executable was not found on PATH. "
-            "Run 'cv-tailor agent-setup' or switch to preset = 'clipboard'."
+            "Run 'pitwall agent-setup' or switch to preset = 'clipboard'."
         )
 
     agent_argv, launch_mode = _build_agent_argv(

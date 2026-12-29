@@ -14,7 +14,7 @@ import httpx
 from bs4 import BeautifulSoup, Tag
 from pydantic import BaseModel
 
-from cv_tailor.formatting import DocLabel, Lang, infer_platform
+from pitwall.formatting import DocLabel, Lang, infer_platform
 
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "

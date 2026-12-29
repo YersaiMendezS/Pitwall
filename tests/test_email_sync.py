@@ -5,17 +5,17 @@ from __future__ import annotations
 import stat
 from pathlib import Path
 
-from cv_tailor.archive import create_application, update_status_file
-from cv_tailor.config import EmailCredentials, load_config, load_email_credentials, write_email_credentials
-from cv_tailor.email_imap import EmailMessageRecord, ImapFetchBatch
-from cv_tailor.email_sync import (
+from pitwall.archive import create_application, update_status_file
+from pitwall.config import EmailCredentials, load_config, load_email_credentials, write_email_credentials
+from pitwall.email_imap import EmailMessageRecord, ImapFetchBatch
+from pitwall.email_sync import (
     approve_suggestion,
     dismiss_suggestion,
     load_email_queue,
     sync_email,
 )
-from cv_tailor.schema import load_status
-from cv_tailor.tracker import collect_tracker_rows
+from pitwall.schema import load_status
+from pitwall.tracker import collect_tracker_rows
 
 
 def _fake_creds() -> EmailCredentials:
@@ -30,8 +30,8 @@ def _fake_creds() -> EmailCredentials:
 
 
 def test_credentials_written_with_0600_and_normalized(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.delenv("CV_TAILOR_EMAIL_USER", raising=False)
-    monkeypatch.delenv("CV_TAILOR_EMAIL_PASSWORD", raising=False)
+    monkeypatch.delenv("PITWALL_EMAIL_USER", raising=False)
+    monkeypatch.delenv("PITWALL_EMAIL_PASSWORD", raising=False)
 
     creds_file = tmp_path / "email.env"
     write_email_credentials(
@@ -42,7 +42,7 @@ def test_credentials_written_with_0600_and_normalized(tmp_path: Path, monkeypatc
     mode = stat.S_IMODE(creds_file.stat().st_mode)
     assert mode == 0o600
 
-    monkeypatch.setenv("CV_TAILOR_EMAIL_CREDENTIALS_FILE", str(creds_file))
+    monkeypatch.setenv("PITWALL_EMAIL_CREDENTIALS_FILE", str(creds_file))
     cfg = load_config(tmp_path)
     loaded = load_email_credentials(cfg)
     assert loaded is not None
@@ -52,7 +52,7 @@ def test_credentials_written_with_0600_and_normalized(tmp_path: Path, monkeypatc
 
 
 def test_hybrid_sync_auto_applies_safe_and_queues_major_and_untracked(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
 
     victaulic_dir = create_application(
         tmp_path,
@@ -185,7 +185,7 @@ def test_hybrid_sync_auto_applies_safe_and_queues_major_and_untracked(tmp_path: 
 
 
 def test_dismiss_suggestion_prevents_requeue(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
     msg = EmailMessageRecord(
         uid=201,
         message_id="<m201@computrabajo.com>",
@@ -216,7 +216,7 @@ def test_dismiss_suggestion_prevents_requeue(tmp_path: Path, monkeypatch) -> Non
 
 
 def test_action_url_gmail_url_and_semantic_dedup_for_computrabajo_duplicates(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
     app_dir = create_application(
         tmp_path,
         company="Smart Fit",

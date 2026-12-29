@@ -12,9 +12,9 @@ from typing import Any
 
 import yaml
 
-from cv_tailor.config import CvTailorConfig, check_export_mount, load_config
-from cv_tailor.fetch_jd import detect_doc_label
-from cv_tailor.formatting import (
+from pitwall.config import PitWallConfig, check_export_mount, load_config
+from pitwall.fetch_jd import detect_doc_label
+from pitwall.formatting import (
     DocLabel,
     Lang,
     artifact_filename,
@@ -23,7 +23,7 @@ from cv_tailor.formatting import (
     infer_platform,
     normalize_doc_label,
 )
-from cv_tailor.schema import (
+from pitwall.schema import (
     ApplicationStatus,
     SUBMITTED_STATUSES,
     load_status,
@@ -61,7 +61,7 @@ class MigrationReport:
     dry_run: bool = True
 
 
-def applications_root(project_root: Path, config: CvTailorConfig | None = None) -> Path:
+def applications_root(project_root: Path, config: PitWallConfig | None = None) -> Path:
     cfg = config or load_config(project_root)
     root = cfg.resolve_applications_dir(project_root)
     root.mkdir(parents=True, exist_ok=True)
@@ -96,7 +96,7 @@ def resolve_application_dir(
     project_root: Path,
     target: str | Path,
     *,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> Path:
     """Resolve a path, relative app ID, folder name, or unique substring to an application directory."""
     direct = Path(target).expanduser()
@@ -180,7 +180,7 @@ def _target_app_dir(
     company: str,
     role: str,
     app_date: str,
-    config: CvTailorConfig,
+    config: PitWallConfig,
 ) -> Path:
     month_dir = root / app_date[:7]
     month_dir.mkdir(parents=True, exist_ok=True)
@@ -224,7 +224,7 @@ def create_application(
     work_mode: str = "",
     salary: str = "",
     platform: str = "",
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> Path:
     """Scaffold a new month-grouped application folder and sync trackers."""
     cfg = config or load_config(project_root)
@@ -370,7 +370,7 @@ def export_application_to_drive(
     project_root: Path,
     app_dir: Path,
     *,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
     dry_run: bool = False,
     include_report: bool | None = None,
 ) -> ExportResult:
@@ -434,7 +434,7 @@ def export_application_to_drive(
     except OSError as exc:
         result.skipped_reason = (
             f"Drive filesystem error while syncing to {target_dir}: {exc}. "
-            "Check rclone mount / Google Drive API rate limit and retry with 'cv-tailor export-drive'."
+            "Check rclone mount / Google Drive API rate limit and retry with 'pitwall export-drive'."
         )
 
     return result
@@ -443,7 +443,7 @@ def export_application_to_drive(
 def export_all_to_drive(
     project_root: Path,
     *,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
     dry_run: bool = False,
     include_report: bool | None = None,
 ) -> list[ExportResult]:
@@ -494,7 +494,7 @@ def migrate_applications(
     project_root: Path,
     *,
     candidate_ascii_name: str = "Candidate Name",
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
     dry_run: bool = True,
     sync_drive: bool = True,
 ) -> MigrationReport:
@@ -602,12 +602,12 @@ def migrate_applications(
 def sync_index(
     project_root: Path,
     *,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
     import_edits: bool = True,
     export_drive: bool = False,
 ) -> Path:
-    """Delegate tracker generation (index.csv + tracker.xlsx) to cv_tailor.tracker."""
-    from cv_tailor.tracker import sync_tracker
+    """Delegate tracker generation (index.csv + tracker.xlsx) to pitwall.tracker."""
+    from pitwall.tracker import sync_tracker
 
     result = sync_tracker(
         project_root,

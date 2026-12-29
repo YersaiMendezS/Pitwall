@@ -30,7 +30,7 @@ jobs:
         run: uv sync --frozen
 
       - name: Validate example Master CV
-        run: uv run cv-tailor validate-master --master data/master_cv.example.yaml
+        run: uv run pitwall validate-master --master data/master_cv.example.yaml
 
       - name: Run test suite
         run: uv run pytest -q

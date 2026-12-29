@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="cv-tailor-token" content="{{CSRF_TOKEN}}" />
+  <meta name="pitwall-token" content="{{CSRF_TOKEN}}" />
   <title>PitWall — Career Telemetry</title>
   <style>
     :root {
@@ -13,21 +13,21 @@
       --border: #252c3d;
       --text: #f4f6fa;
       --muted: #8e9aaf;
-      --accent: #27f4d2;       /* Mercedes Petronas Teal */
+      --accent: #27f4d2;       /* Teal */
       --accent-dark: #0e9f89;
-      --ok: #229971;           /* Aston Martin Racing Green */
-      --warn: #ff8000;         /* McLaren Papaya */
-      --err: #e8002d;          /* Ferrari Rosso Corsa */
-      --ferrari: #e8002d;
-      --mclaren: #ff8000;
-      --mercedes: #27f4d2;
-      --redbull: #3671c6;
-      --rb-gold: #ffd700;
-      --aston: #229971;
-      --alpine: #ff87bc;
-      --williams: #64c4ff;
-      --kick: #52e252;
-      --haas: #b6babd;
+      --ok: #229971;           /* Emerald */
+      --warn: #ff8000;         /* Amber */
+      --err: #e8002d;          /* Crimson */
+      --crimson: #e8002d;
+      --amber: #ff8000;
+      --teal: #27f4d2;
+      --cobalt: #3671c6;
+      --gold: #ffd700;
+      --emerald: #229971;
+      --rose: #ff87bc;
+      --sky: #64c4ff;
+      --lime: #52e252;
+      --slate: #b6babd;
     }
     * { box-sizing: border-box; }
     body {
@@ -52,7 +52,7 @@
       color: var(--text);
       font-size: 14px;
     }
-    .f1-stripe {
+    .accent-stripe {
       height: 4px;
       width: 100%;
       background: linear-gradient(
@@ -88,7 +88,7 @@
       align-items: center;
       gap: 8px;
     }
-    .brand-mark .accent-red { color: var(--ferrari); }
+    .brand-mark .accent-red { color: var(--crimson); }
     .brand-badge {
       font-size: 10px;
       font-weight: 800;
@@ -179,18 +179,18 @@
       font-weight: 700;
       cursor: pointer;
     }
-    button:hover { background: var(--mercedes); color: #052e2b; }
-    button.btn-ferrari {
-      background: var(--ferrari);
+    button:hover { background: var(--teal); color: #052e2b; }
+    button.btn-crimson {
+      background: var(--crimson);
       color: #fff;
       box-shadow: 0 0 0 1px rgba(255, 107, 129, 0.35);
     }
-    button.btn-ferrari:hover { background: #ff1e47; color: #fff; }
+    button.btn-crimson:hover { background: #ff1e47; color: #fff; }
     button.btn-teal {
       background: #0d6e63;
       color: #e6fffb;
     }
-    button.btn-teal:hover { background: var(--mercedes); color: #042f2e; }
+    button.btn-teal:hover { background: var(--teal); color: #042f2e; }
     button.ghost {
       background: transparent;
       border: 1px solid var(--border);
@@ -198,7 +198,7 @@
       padding: 4px 8px;
       font-size: 12px;
     }
-    button.ghost:hover { border-color: var(--mercedes); color: var(--mercedes); background: transparent; }
+    button.ghost:hover { border-color: var(--teal); color: var(--teal); background: transparent; }
 
     .container { padding: 18px 24px 40px; max-width: 1600px; margin: 0 auto; }
     .kpis {
@@ -210,7 +210,7 @@
     .kpi {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--team-color, var(--mercedes));
+      border-top: 3px solid var(--accent-color, var(--teal));
       border-radius: 10px;
       padding: 11px 14px;
     }
@@ -529,14 +529,14 @@
       gap: 9px;
       background: var(--panel-alt);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--team-color, var(--mercedes));
+      border-left: 4px solid var(--accent-color, var(--teal));
       border-radius: 8px;
       padding: 8px 10px;
       cursor: pointer;
       user-select: none;
     }
-    .scan-plat-card:hover { border-color: var(--mercedes); }
-    .scan-plat-card input[type="checkbox"] { accent-color: var(--ferrari); width: 15px; height: 15px; cursor: pointer; }
+    .scan-plat-card:hover { border-color: var(--teal); }
+    .scan-plat-card input[type="checkbox"] { accent-color: var(--crimson); width: 15px; height: 15px; cursor: pointer; }
     .scan-plat-name { font-weight: 700; font-size: 13px; color: var(--text); }
     .scan-plat-domain { font-size: 11px; color: var(--muted); }
     .scan-form-grid {
@@ -655,12 +655,12 @@
       font-size: 13px;
       font-weight: 700;
     }
-    .tab-btn:hover { border-color: var(--mercedes); color: var(--text); background: var(--panel); }
+    .tab-btn:hover { border-color: var(--teal); color: var(--text); background: var(--panel); }
     .tab-btn.active {
       background: linear-gradient(180deg, #1a2133 0%, #131722 100%);
       color: #fff;
-      border-color: var(--mercedes);
-      box-shadow: inset 0 -2px 0 var(--ferrari);
+      border-color: var(--teal);
+      box-shadow: inset 0 -2px 0 var(--crimson);
     }
     .tab-count {
       font-size: 11px;
@@ -682,7 +682,7 @@
     .rc-header {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--ferrari);
+      border-top: 3px solid var(--crimson);
       border-radius: 10px;
       padding: 14px 16px;
       margin-bottom: 14px;
@@ -713,7 +713,7 @@
     .blocker-panel {
       background: var(--panel);
       border: 1px solid rgba(232, 0, 45, 0.65);
-      border-left: 4px solid var(--ferrari);
+      border-left: 4px solid var(--crimson);
       border-radius: 10px;
       padding: 14px 16px;
       margin-bottom: 14px;
@@ -731,7 +731,7 @@
     }
     .blocker-msg {
       background: rgba(11, 13, 18, 0.75);
-      border-left: 3px solid var(--ferrari);
+      border-left: 3px solid var(--crimson);
       padding: 7px 10px;
       border-radius: 4px;
       font-size: 12.5px;
@@ -800,7 +800,7 @@
     .scan-job-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--team-color, var(--mercedes));
+      border-left: 4px solid var(--accent-color, var(--teal));
       border-radius: 10px;
       padding: 12px 14px;
       display: flex;
@@ -816,12 +816,12 @@
       gap: 10px;
     }
     .scan-job-left { display: flex; align-items: flex-start; gap: 10px; }
-    .scan-job-left input[type="checkbox"] { width: 16px; height: 16px; margin-top: 3px; accent-color: var(--ferrari); cursor: pointer; }
+    .scan-job-left input[type="checkbox"] { width: 16px; height: 16px; margin-top: 3px; accent-color: var(--crimson); cursor: pointer; }
     .scan-job-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
     .scan-doubts-box {
       background: rgba(255, 128, 0, 0.1);
       border: 1px solid rgba(255, 128, 0, 0.4);
-      border-left: 3px solid var(--mclaren);
+      border-left: 3px solid var(--amber);
       border-radius: 6px;
       padding: 6px 10px;
       font-size: 12.5px;
@@ -852,17 +852,17 @@
   </style>
 </head>
 <body>
-  <div class="f1-stripe"></div>
+  <div class="accent-stripe"></div>
   <header>
     <div class="brand">
       <h1>
         <span class="brand-mark">PIT<span class="accent-red">WALL</span></span>
-        <span class="brand-badge">F1 TELEMETRY</span>
+        <span class="brand-badge">CAREER TELEMETRY</span>
       </h1>
       <p>Career Command Center &rarr; Applications, Read-Only Gmail Sync &amp; Google Drive</p>
     </div>
     <div class="drive-bar">
-      <button id="scanPlatformsBtn" class="btn-ferrari" onclick="openScanModal()">&#127937; Scan Platforms</button>
+      <button id="scanPlatformsBtn" class="btn-crimson" onclick="openScanModal()">&#127937; Scan Platforms</button>
       <button id="agentSettingsBtn" class="ghost" onclick="openAgentModal()" title="Configure AI Agent CLI">&#9881; Agent</button>
       <span class="pill" id="emailPill" title="Read-only Gmail IMAP"><span id="emailDot" class="dot"></span><span id="emailLabel">Checking Email...</span></span>
       <button id="syncEmailBtn" class="btn-teal" onclick="syncEmail()">Sync Email</button>
@@ -1065,7 +1065,7 @@
           <span id="scanLaunchHint" class="submeta">Opens an interactive agent terminal in the project workspace</span>
           <div style="display:flex;gap:8px;align-items:center">
             <button type="button" class="ghost" onclick="copyScanPrompt()">Copy Prompt</button>
-            <button type="button" id="launchScanBtn" class="btn-ferrari" onclick="launchScan()">Launch Scan</button>
+            <button type="button" id="launchScanBtn" class="btn-crimson" onclick="launchScan()">Launch Scan</button>
           </div>
         </div>
       </div>
@@ -1126,7 +1126,7 @@
         </div>
         <div id="agentDetectedStatus" class="submeta" style="margin-bottom:12px"></div>
         <div class="scan-footer">
-          <span class="submeta">Saved to cv-tailor.toml (never uses shell=True)</span>
+          <span class="submeta">Saved to pitwall.toml (never uses shell=True)</span>
           <div style="display:flex;gap:8px;align-items:center">
             <button type="button" class="ghost" onclick="closeAgentModal()">Cancel</button>
             <button type="button" class="btn-teal" onclick="saveAgentSettings()">Save Agent</button>
@@ -1140,10 +1140,10 @@
 
   <script>
     let STATE = { applications: [], statuses: [], summary: {}, drive: {}, email: {}, analytics: {}, agent: { preset: "auto", name: "Agent", mode: "cli", browser_tool: "auto", detected_agents: [] }, scan: { active_scan: { status: "idle" }, custom_titles: [], jobs: [], blockers: [], counts: {} } };
-    const CSRF_TOKEN = (document.querySelector('meta[name="cv-tailor-token"]') || {}).content || "";
+    const CSRF_TOKEN = (document.querySelector('meta[name="pitwall-token"]') || {}).content || "";
     function apiHeaders(includeJson = true) {
       const h = {};
-      if (CSRF_TOKEN) h["X-CV-Tailor-Token"] = CSRF_TOKEN;
+      if (CSRF_TOKEN) h["X-PitWall-Token"] = CSRF_TOKEN;
       if (includeJson) h["Content-Type"] = "application/json";
       return h;
     }
@@ -1160,7 +1160,7 @@
     let FUNNEL_FILTER = null; // { key, label, statuses }
     let COMPANY_WEB_EXPANDED = false;
     let DIRECT_COMPANY_FILTER = "";
-    let CHARTS_VISIBLE = localStorage.getItem("cv_tailor_charts_visible") !== "false";
+    let CHARTS_VISIBLE = localStorage.getItem("pitwall_charts_visible") !== "false";
     let MODAL_DOC = { raw: "", html: "", mode: "formatted" };
     let ACTIVE_TAB = localStorage.getItem("pitwall_active_tab") === "scan" ? "scan" : "applications";
     let SELECTED_SCAN_JOBS = new Set();
@@ -1313,7 +1313,7 @@
       } else {
         eDot.className = "dot warn";
         eLbl.textContent = "Email Not Setup";
-        ePill.title = "Run: .venv/bin/cv-tailor email-setup";
+        ePill.title = "Run: .venv/bin/pitwall email-setup";
         eBtn.disabled = false;
       }
     }
@@ -1418,17 +1418,17 @@
     function renderKpis() {
       const s = STATE.summary;
       const cards = [
-        ["Total", s.total ?? 0, "var(--ferrari)"],
-        ["Ready", s.ready ?? 0, "var(--williams)"],
-        ["Submitted", s.submitted ?? 0, "var(--redbull)"],
-        ["Interviews", s.interviews ?? 0, "var(--alpine)"],
-        ["Offers", s.offers ?? 0, "var(--rb-gold)"],
-        ["Response Rate", `${s.response_rate_pct ?? 0}%`, "var(--mercedes)"],
-        ["Avg Fit", s.avg_fit_pct != null ? `${s.avg_fit_pct}%` : "-", "var(--aston)"],
-        ["Follow-ups (>14d)", s.needs_followup ?? 0, "var(--mclaren)"],
+        ["Total", s.total ?? 0, "var(--crimson)"],
+        ["Ready", s.ready ?? 0, "var(--sky)"],
+        ["Submitted", s.submitted ?? 0, "var(--cobalt)"],
+        ["Interviews", s.interviews ?? 0, "var(--rose)"],
+        ["Offers", s.offers ?? 0, "var(--gold)"],
+        ["Response Rate", `${s.response_rate_pct ?? 0}%`, "var(--teal)"],
+        ["Avg Fit", s.avg_fit_pct != null ? `${s.avg_fit_pct}%` : "-", "var(--emerald)"],
+        ["Follow-ups (>14d)", s.needs_followup ?? 0, "var(--amber)"],
       ];
-      document.getElementById("kpis").innerHTML = cards.map(([label, val, teamColor]) => `
-        <div class="kpi" style="--team-color:${teamColor}">
+      document.getElementById("kpis").innerHTML = cards.map(([label, val, accentColor]) => `
+        <div class="kpi" style="--accent-color:${accentColor}">
           <div class="kpi-label">${escapeHtml(label)}</div>
           <div class="kpi-val">${escapeHtml(val)}</div>
         </div>
@@ -1437,7 +1437,7 @@
 
     function toggleCharts() {
       CHARTS_VISIBLE = !CHARTS_VISIBLE;
-      localStorage.setItem("cv_tailor_charts_visible", CHARTS_VISIBLE ? "true" : "false");
+      localStorage.setItem("pitwall_charts_visible", CHARTS_VISIBLE ? "true" : "false");
       renderAnalytics();
     }
 
@@ -1569,23 +1569,23 @@
 
       const activePlat = document.getElementById("platformFilter").value;
       const maxPlat = platforms.length ? Math.max(1, platforms[0].count) : 1;
-      const platTeamMap = {
-        "Indeed": "#27f4d2",           // Mercedes
-        "LinkedIn": "#3671c6",         // Red Bull
-        "Computrabajo": "#ff8000",     // McLaren
-        "Company Website": "#e8002d",  // Ferrari
-        "OCCMundial": "#64c4ff",       // Williams
-        "Portal del Empleo": "#229971",// Aston Martin
-        "Pandape": "#ff87bc",          // Alpine
-        "Glassdoor": "#52e252",        // Kick
-        "Wellfound": "#ffd700",        // Red Bull Gold
-        "Other": "#b6babd",            // Haas
+      const platColorMap = {
+        "Indeed": "#27f4d2",           // Teal
+        "LinkedIn": "#3671c6",         // Cobalt
+        "Computrabajo": "#ff8000",     // Amber
+        "Company Website": "#e8002d",  // Crimson
+        "OCCMundial": "#64c4ff",       // Sky
+        "Portal del Empleo": "#229971",// Emerald
+        "Pandape": "#ff87bc",          // Rose
+        "Glassdoor": "#52e252",        // Lime
+        "Wellfound": "#ffd700",        // Gold
+        "Other": "#b6babd",            // Slate
       };
       const platFallback = ["#27f4d2", "#3671c6", "#ff8000", "#e8002d", "#64c4ff", "#229971", "#ff87bc", "#52e252"];
       const platHtml = platforms.slice(0, 10).map((p, idx) => {
         const w = Math.round((p.count / maxPlat) * 100);
         const isAct = activePlat && activePlat === p.platform;
-        const barCol = platTeamMap[p.platform] || platFallback[idx % platFallback.length];
+        const barCol = platColorMap[p.platform] || platFallback[idx % platFallback.length];
         const hasSub = Boolean(p.is_group && p.companies && p.companies.length);
         const toggleHtml = hasSub
           ? `<button class="hbar-toggle" onclick="toggleCompanyWebsiteList(event)" title="Show companies applied via their website">${COMPANY_WEB_EXPANDED ? "&#9662;" : "&#9656;"}</button>`
@@ -2010,7 +2010,7 @@
       const platforms = STATE.job_hunt_platforms || [];
       if (!grid || grid.dataset.rendered === "1") return;
       grid.innerHTML = platforms.map(p => `
-        <label class="scan-plat-card" style="--team-color:${escapeHtml(p.team_color || "#27f4d2")}">
+        <label class="scan-plat-card" style="--accent-color:${escapeHtml(p.accent_color || "#27f4d2")}">
           <input type="checkbox" name="scanPlatform" value="${escapeHtml(p.id)}" ${p.default_checked ? "checked" : ""} />
           <div>
             <div class="scan-plat-name">${escapeHtml(p.name)}</div>
@@ -2323,7 +2323,7 @@
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-            <button type="button" class="btn-ferrari" onclick="openScanModal()">&#127937; New Scan</button>
+            <button type="button" class="btn-crimson" onclick="openScanModal()">&#127937; New Scan</button>
             <button type="button" class="ghost" onclick="refreshScanState(true)">&#8635; Refresh</button>
             <button type="button" class="ghost" onclick="clearScanResults('finished')">Clear Finished</button>
             <button type="button" class="ghost" onclick="clearScanResults('all')">Clear All</button>
@@ -2414,7 +2414,7 @@
       if (bulkBar) {
         bulkBar.innerHTML = `
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-            <button type="button" class="btn-ferrari" ${matchesPendingCnt === 0 ? "disabled" : ""} onclick="applyScanJobs('all_matches')">
+            <button type="button" class="btn-crimson" ${matchesPendingCnt === 0 ? "disabled" : ""} onclick="applyScanJobs('all_matches')">
               &#128640; Apply to All Strong Matches (${matchesPendingCnt})
             </button>
             <button type="button" class="btn-ok" ${selectedCnt === 0 ? "disabled" : ""} onclick="applyScanJobs('selected')">
@@ -2445,7 +2445,7 @@
           <div class="rc-empty">
             <h3 style="margin:0 0 6px;color:var(--text)">No Scanned Jobs in Race Control Yet</h3>
             <p style="margin:0 0 14px">Launch a scan to populate Strong Matches and Notable Near-Misses here with Apply, Skip, and Custom Title actions.</p>
-            <button type="button" class="btn-ferrari" onclick="openScanModal()">&#127937; Launch Platform Scan</button>
+            <button type="button" class="btn-crimson" onclick="openScanModal()">&#127937; Launch Platform Scan</button>
           </div>
         `;
         return;
@@ -2487,7 +2487,7 @@
               : "");
 
         return `
-          <div class="scan-job-card ${job.state === "skipped" ? "is-skipped" : ""}" style="--team-color:${escapeHtml(teamCol)}">
+          <div class="scan-job-card ${job.state === "skipped" ? "is-skipped" : ""}" style="--accent-color:${escapeHtml(teamCol)}">
             <div class="scan-job-top">
               <div class="scan-job-left">
                 <input type="checkbox" ${isChecked ? "checked" : ""} ${!canSelect ? "disabled" : ""}
@@ -2521,7 +2521,7 @@
         htmlOut += `
           <section class="scan-section">
             <div class="scan-section-head">
-              <h2><span style="color:var(--mercedes)">&#9679;</span> Strong Matches <span class="badge fit-high">${matches.length}</span></h2>
+              <h2><span style="color:var(--teal)">&#9679;</span> Strong Matches <span class="badge fit-high">${matches.length}</span></h2>
               <span class="submeta">High-fit opportunities ready to tailor and apply</span>
             </div>
             <div class="scan-job-list">${matches.map(j => renderJobCard(j, false)).join("")}</div>
@@ -2532,7 +2532,7 @@
         htmlOut += `
           <section class="scan-section">
             <div class="scan-section-head">
-              <h2><span style="color:var(--mclaren)">&#9679;</span> Notable Near-Misses &amp; Doubts <span class="badge fit-mid">${nearMisses.length}</span></h2>
+              <h2><span style="color:var(--amber)">&#9679;</span> Notable Near-Misses &amp; Doubts <span class="badge fit-mid">${nearMisses.length}</span></h2>
               <span class="submeta">Review gaps, apply individually, or add job titles to your search</span>
             </div>
             <div class="scan-job-list">${nearMisses.map(j => renderJobCard(j, true)).join("")}</div>

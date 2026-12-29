@@ -7,16 +7,16 @@ from pathlib import Path
 
 import pytest
 
-from cv_tailor import email_imap
-from cv_tailor.email_classifier import (
+from pitwall import email_imap
+from pitwall.email_classifier import (
     classify_email,
     evaluate_status_transition,
     extract_untracked_app_hint,
     match_email_to_applications,
     strip_recommendation_footers,
 )
-from cv_tailor.email_imap import EmailMessageRecord, _extract_action_link, _make_snippet, is_candidate_job_header
-from cv_tailor.tracker import TrackerRow
+from pitwall.email_imap import EmailMessageRecord, _extract_action_link, _make_snippet, is_candidate_job_header
+from pitwall.tracker import TrackerRow
 
 
 def _msg(

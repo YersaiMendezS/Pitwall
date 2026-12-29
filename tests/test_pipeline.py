@@ -8,11 +8,11 @@ from pathlib import Path
 from docx import Document
 from pypdf import PdfReader
 
-from cv_tailor.archive import create_application, sync_index
-from cv_tailor.render_docx import render_cover_letter_docx, render_resume_docx
-from cv_tailor.render_pdf import render_cover_letter_pdf, render_resume_pdf
-from cv_tailor.schema import CoverLetter, TailoredCV, load_master_cv
-from cv_tailor.verify import expected_resume_headers, verify_cover_letter, verify_pdf, verify_tailored_cv
+from pitwall.archive import create_application, sync_index
+from pitwall.render_docx import render_cover_letter_docx, render_resume_docx
+from pitwall.render_pdf import render_cover_letter_pdf, render_resume_pdf
+from pitwall.schema import CoverLetter, TailoredCV, load_master_cv
+from pitwall.verify import expected_resume_headers, verify_cover_letter, verify_pdf, verify_tailored_cv
 
 from test_verify import MASTER_PATH, _sample_en_tailored_dict
 
@@ -336,7 +336,7 @@ def test_end_to_end_spanish_pipeline_with_accents(tmp_path: Path) -> None:
 
 
 def test_archive_scaffold_and_index_csv(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
     app_dir = create_application(
         tmp_path,
         company="Contoso Cloud",

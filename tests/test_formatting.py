@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cv_tailor.formatting import (
+from pitwall.formatting import (
     artifact_filename,
     clean_filename_segment,
     clean_slug,

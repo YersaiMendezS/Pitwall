@@ -1,6 +1,6 @@
 # Master CV — Single Source of Truth (Bilingual EN / ES)
 # Copy this file to data/master_cv.yaml and replace with your own verified details.
-# Validate after edits with: uv run cv-tailor validate-master
+# Validate after edits with: uv run pitwall validate-master
 
 personal:
   full_name: "Alex Rivera"

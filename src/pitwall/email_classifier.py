@@ -7,10 +7,10 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Literal, Sequence
 
-from cv_tailor.email_imap import EmailMessageRecord
-from cv_tailor.formatting import Lang, to_ascii
-from cv_tailor.schema import ApplicationStatusValue
-from cv_tailor.tracker import TrackerRow
+from pitwall.email_imap import EmailMessageRecord
+from pitwall.formatting import Lang, to_ascii
+from pitwall.schema import ApplicationStatusValue
+from pitwall.tracker import TrackerRow
 
 # Active pipeline progression rank (used to enforce forward-only automatic transitions)
 STATUS_PROGRESS_RANK: dict[str, int] = {

@@ -10,14 +10,14 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from cv_tailor.formatting import (
+from pitwall.formatting import (
     SECTION_LABELS,
     display_url,
     format_date_range,
     format_iso_date,
     format_ym,
 )
-from cv_tailor.schema import CoverLetter, TailoredCV
+from pitwall.schema import CoverLetter, TailoredCV
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 
@@ -78,7 +78,7 @@ def html_to_pdf(html_content: str, output_pdf: Path) -> Path:
     browser = find_chromium_binary()
     output_pdf.parent.mkdir(parents=True, exist_ok=True)
 
-    with tempfile.TemporaryDirectory(prefix="cv_tailor_") as tmpdir:
+    with tempfile.TemporaryDirectory(prefix="pitwall_") as tmpdir:
         tmp_path = Path(tmpdir)
         html_file = tmp_path / "document.html"
         profile_dir = tmp_path / "chrome_profile"

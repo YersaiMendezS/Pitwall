@@ -16,9 +16,9 @@ from typing import Any, Literal, Sequence
 
 from pydantic import BaseModel, Field, field_validator
 
-from cv_tailor.archive import applications_root
-from cv_tailor.config import CvTailorConfig
-from cv_tailor.formatting import infer_platform
+from pitwall.archive import applications_root
+from pitwall.config import PitWallConfig
+from pitwall.formatting import infer_platform
 
 _STATE_LOCK = threading.Lock()
 _HTTP_URL_RE = re.compile(r"^https?://[^\s<>\"']+$", re.I)
@@ -143,7 +143,7 @@ class ScanState(BaseModel):
     blockers: list[ScanBlocker] = Field(default_factory=list)
 
 
-def scan_state_path(project_root: Path, config: CvTailorConfig | None = None) -> Path:
+def scan_state_path(project_root: Path, config: PitWallConfig | None = None) -> Path:
     return applications_root(project_root, config) / ".scan_state.json"
 
 
@@ -176,13 +176,13 @@ def _save_unlocked(path: Path, state: ScanState) -> Path:
     return path
 
 
-def load_scan_state(project_root: Path, config: CvTailorConfig | None = None) -> ScanState:
+def load_scan_state(project_root: Path, config: PitWallConfig | None = None) -> ScanState:
     path = scan_state_path(project_root, config)
     with _STATE_LOCK:
         return _load_unlocked(path)
 
 
-def save_scan_state(project_root: Path, state: ScanState, config: CvTailorConfig | None = None) -> Path:
+def save_scan_state(project_root: Path, state: ScanState, config: PitWallConfig | None = None) -> Path:
     path = scan_state_path(project_root, config)
     with _STATE_LOCK:
         return _save_unlocked(path, state)
@@ -247,7 +247,7 @@ def compute_scan_counts(state: ScanState) -> dict[str, int]:
     }
 
 
-def get_scan_dashboard_payload(project_root: Path, config: CvTailorConfig | None = None) -> dict[str, Any]:
+def get_scan_dashboard_payload(project_root: Path, config: PitWallConfig | None = None) -> dict[str, Any]:
     state = load_scan_state(project_root, config)
     data = state.model_dump(mode="json")
     data["counts"] = compute_scan_counts(state)
@@ -265,7 +265,7 @@ def start_scan_run(
     session_id: str = "",
     session_agent: str = "",
     session_title: str = "",
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> ScanState:
     path = scan_state_path(project_root, config)
     now = _utc_now_iso()
@@ -297,7 +297,7 @@ def record_scan_session(
     session_id: str = "",
     session_agent: str = "",
     session_title: str = "",
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> ScanState:
     """Persist the active agent conversation ID, preset, and human-readable title."""
     path = scan_state_path(project_root, config)
@@ -380,7 +380,7 @@ def upsert_scan_results(
     scan_id: str = "",
     summary_note: str = "",
     status: ActiveScanStatus = "ready",
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> ScanState:
     path = scan_state_path(project_root, config)
     now = _utc_now_iso()
@@ -457,7 +457,7 @@ def update_scan_job_state(
     app_id: str | None = None,
     doubts: str | None = None,
     bucket: ScanBucket | None = None,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> tuple[ScanJob, ScanState]:
     path = scan_state_path(project_root, config)
     now = _utc_now_iso()
@@ -493,7 +493,7 @@ def select_jobs_for_apply(
     job_ids: Sequence[str] = (),
     scope: str = "selected",
     mutate: bool = True,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> tuple[list[ScanJob], ScanState]:
     path = scan_state_path(project_root, config)
     now = _utc_now_iso()
@@ -532,7 +532,7 @@ def select_jobs_for_apply(
 def add_custom_title(
     project_root: Path,
     title: str,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> ScanState:
     clean = re.sub(r"\s+", " ", (title or "")).strip()
     if not clean:
@@ -548,7 +548,7 @@ def add_custom_title(
 def remove_custom_title(
     project_root: Path,
     title: str,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> ScanState:
     target = re.sub(r"\s+", " ", (title or "")).strip().lower()
     path = scan_state_path(project_root, config)
@@ -571,7 +571,7 @@ def add_scan_blocker(
     platform: str = "",
     job_id: str = "",
     waiter_pid: int | None = None,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> tuple[ScanBlocker, ScanState]:
     clean_title = (title or "").strip()
     if not clean_title:
@@ -631,7 +631,7 @@ def continue_scan_blocker(
     blocker_id: str,
     *,
     user_note: str = "",
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> tuple[ScanBlocker, bool, ScanState]:
     path = scan_state_path(project_root, config)
     now = _utc_now_iso()
@@ -672,7 +672,7 @@ def resolve_scan_blocker(
     *,
     mark_applied: bool = False,
     app_id: str = "",
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> tuple[ScanBlocker, ScanState]:
     path = scan_state_path(project_root, config)
     now = _utc_now_iso()
@@ -709,7 +709,7 @@ def set_blocker_waiter(
     project_root: Path,
     blocker_id: str,
     pid: int | None,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> None:
     path = scan_state_path(project_root, config)
     with _STATE_LOCK:
@@ -729,7 +729,7 @@ def wait_for_blocker_resume(
     *,
     timeout_seconds: int = 600,
     poll_interval: float = 1.5,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> ScanBlocker | None:
     set_blocker_waiter(project_root, blocker_id, os.getpid(), config=config)
     deadline = time.monotonic() + max(1, timeout_seconds)
@@ -754,7 +754,7 @@ def clear_scan_results(
     project_root: Path,
     *,
     scope: str = "finished",
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> ScanState:
     path = scan_state_path(project_root, config)
     now = _utc_now_iso()

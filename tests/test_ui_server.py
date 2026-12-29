@@ -11,13 +11,13 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from cv_tailor.archive import create_application
-from cv_tailor.config import EmailCredentials
-from cv_tailor.email_imap import EmailMessageRecord, ImapFetchBatch
-from cv_tailor.email_sync import sync_email
-from cv_tailor.scan_state import add_scan_blocker, start_scan_run
-from cv_tailor.schema import load_status
-from cv_tailor.ui_server import create_dashboard_server
+from pitwall.archive import create_application
+from pitwall.config import EmailCredentials
+from pitwall.email_imap import EmailMessageRecord, ImapFetchBatch
+from pitwall.email_sync import sync_email
+from pitwall.scan_state import add_scan_blocker, start_scan_run
+from pitwall.schema import load_status
+from pitwall.ui_server import create_dashboard_server
 
 _NO_PROXY_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -29,7 +29,7 @@ def _open(url_or_req):
 def _fetch_csrf_token(base: str) -> tuple[str, str]:
     with _open(f"{base}/") as resp:
         html_page = resp.read().decode("utf-8")
-    m = re.search(r'<meta name="cv-tailor-token" content="([^"]+)"', html_page)
+    m = re.search(r'<meta name="pitwall-token" content="([^"]+)"', html_page)
     assert m is not None, "Missing CSRF token meta tag in dashboard HTML"
     return m.group(1), html_page
 
@@ -37,7 +37,7 @@ def _fetch_csrf_token(base: str) -> tuple[str, str]:
 def _json_req(url: str, body: dict, *, method: str = "POST", token: str = "", extra_headers: dict | None = None):
     headers = {"Content-Type": "application/json"}
     if token:
-        headers["X-CV-Tailor-Token"] = token
+        headers["X-PitWall-Token"] = token
     if extra_headers:
         headers.update(extra_headers)
     return urllib.request.Request(
@@ -49,7 +49,7 @@ def _json_req(url: str, body: dict, *, method: str = "POST", token: str = "", ex
 
 
 def test_ui_server_api_update_doc_and_traversal_guard(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
     app_dir = create_application(
         tmp_path,
         company="BairesDev",
@@ -71,7 +71,7 @@ def test_ui_server_api_update_doc_and_traversal_guard(tmp_path: Path, monkeypatc
     try:
         base = f"http://127.0.0.1:{port}"
 
-        # 1. HTML dashboard (PitWall F1 theme + Scan Platforms button + CSRF token)
+        # 1. HTML dashboard (PitWall theme + Scan Platforms button + CSRF token)
         token, html_home = _fetch_csrf_token(base)
         assert "PitWall" in html_home
         assert "Scan Platforms" in html_home
@@ -133,7 +133,7 @@ def test_ui_server_api_update_doc_and_traversal_guard(tmp_path: Path, monkeypatc
 
 
 def test_ui_server_security_guards_block_csrf_origin_host_and_large_body(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
     server = create_dashboard_server(tmp_path, host="127.0.0.1", port=0)
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -179,7 +179,7 @@ def test_ui_server_security_guards_block_csrf_origin_host_and_large_body(tmp_pat
             method="POST",
             headers={
                 "Content-Type": "application/json",
-                "X-CV-Tailor-Token": token,
+                "X-PitWall-Token": token,
                 "Content-Length": str(3 * 1024 * 1024),
             },
         )
@@ -194,7 +194,7 @@ def test_ui_server_security_guards_block_csrf_origin_host_and_large_body(tmp_pat
 
 
 def test_ui_server_email_queue_approve_and_dismiss(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
     app_dir = create_application(
         tmp_path,
         company="BairesDev",
@@ -275,7 +275,7 @@ def test_ui_server_email_queue_approve_and_dismiss(tmp_path: Path, monkeypatch) 
 
 
 def test_ui_server_platform_grouping_and_location_column(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
     samples = [
         ("Indeed Corp", "Backend Dev", "Indeed", "CDMX"),
         ("LinkedIn Corp", "Frontend Dev", "LinkedIn", "Remote"),
@@ -330,7 +330,7 @@ def test_ui_server_platform_grouping_and_location_column(tmp_path: Path, monkeyp
 
 
 def test_ui_server_agent_config_and_job_hunt_launch(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
     calls: list[dict] = []
 
     def fake_launch(project_root: Path, prompt: str, **kwargs) -> dict:
@@ -347,7 +347,7 @@ def test_ui_server_agent_config_and_job_hunt_launch(tmp_path: Path, monkeypatch)
             "session_title": kwargs.get("session_title") or "",
         }
 
-    monkeypatch.setattr("cv_tailor.ui_server.launch_agent_session", fake_launch)
+    monkeypatch.setattr("pitwall.ui_server.launch_agent_session", fake_launch)
 
     server = create_dashboard_server(tmp_path, host="127.0.0.1", port=0)
     port = server.server_address[1]
@@ -369,7 +369,7 @@ def test_ui_server_agent_config_and_job_hunt_launch(tmp_path: Path, monkeypatch)
             ag_res = json.loads(resp.read().decode("utf-8"))
         assert ag_res["agent"]["preset"] == "claude"
         assert ag_res["agent"]["browser_tool"] == "playwright"
-        assert (tmp_path / "cv-tailor.toml").exists()
+        assert (tmp_path / "pitwall.toml").exists()
 
         # Empty selection -> HTTP 400
         try:
@@ -402,7 +402,7 @@ def test_ui_server_agent_config_and_job_hunt_launch(tmp_path: Path, monkeypatch)
 
 
 def test_ui_server_race_control_resumes_same_scan_session(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("CV_TAILOR_DISABLE_EXPORT", "1")
+    monkeypatch.setenv("PITWALL_DISABLE_EXPORT", "1")
     launched_calls: list[dict] = []
 
     def fake_launch(project_root: Path, prompt: str, **kwargs) -> dict:
@@ -419,7 +419,7 @@ def test_ui_server_race_control_resumes_same_scan_session(tmp_path: Path, monkey
             "session_title": kwargs.get("session_title") or "",
         }
 
-    monkeypatch.setattr("cv_tailor.ui_server.launch_agent_session", fake_launch)
+    monkeypatch.setattr("pitwall.ui_server.launch_agent_session", fake_launch)
 
     server = create_dashboard_server(tmp_path, host="127.0.0.1", port=0)
     port = server.server_address[1]

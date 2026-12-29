@@ -1,4 +1,4 @@
-"""Command-line interface for cv-tailor."""
+"""Command-line interface for PitWall."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from cv_tailor.archive import (
+from pitwall.archive import (
     app_id_for,
     applications_root,
     create_application,
@@ -28,37 +28,37 @@ from cv_tailor.archive import (
     resolve_application_dir,
     update_status_file,
 )
-from cv_tailor.config import (
+from pitwall.config import (
     AgentConfig,
     load_config,
     load_email_credentials,
     save_agent_config,
     write_email_credentials,
 )
-from cv_tailor.job_hunt import (
+from pitwall.job_hunt import (
     AUTO_DETECT_ORDER,
     detect_installed_agents,
     resolve_agent,
     sync_runtime_scan_session,
 )
-from cv_tailor.email_imap import test_imap_connection
-from cv_tailor.email_sync import (
+from pitwall.email_imap import test_imap_connection
+from pitwall.email_sync import (
     approve_suggestion,
     dismiss_suggestion,
     load_email_queue,
     sync_email,
 )
-from cv_tailor.fetch_jd import fetch_job_url
-from cv_tailor.formatting import (
+from pitwall.fetch_jd import fetch_job_url
+from pitwall.formatting import (
     DocLabel,
     Lang,
     artifact_filename,
     filename_token,
     normalize_doc_label,
 )
-from cv_tailor.render_docx import render_cover_letter_docx, render_resume_docx
-from cv_tailor.render_pdf import render_cover_letter_pdf, render_resume_pdf
-from cv_tailor.scan_state import (
+from pitwall.render_docx import render_cover_letter_docx, render_resume_docx
+from pitwall.render_pdf import render_cover_letter_pdf, render_resume_pdf
+from pitwall.scan_state import (
     add_scan_blocker,
     get_scan_dashboard_payload,
     load_scan_state,
@@ -67,7 +67,7 @@ from cv_tailor.scan_state import (
     upsert_scan_results,
     wait_for_blocker_resume,
 )
-from cv_tailor.schema import (
+from pitwall.schema import (
     STATUS_LABELS,
     STATUS_ORDER,
     SUBMITTED_STATUSES,
@@ -77,9 +77,9 @@ from cv_tailor.schema import (
     load_tailored_cv,
     normalize_status,
 )
-from cv_tailor.tracker import collect_tracker_rows, sync_tracker
-from cv_tailor.ui_server import create_dashboard_server
-from cv_tailor.verify import (
+from pitwall.tracker import collect_tracker_rows, sync_tracker
+from pitwall.ui_server import create_dashboard_server
+from pitwall.verify import (
     expected_resume_headers,
     verify_cover_letter,
     verify_pdf,
@@ -87,7 +87,7 @@ from cv_tailor.verify import (
 )
 
 app = typer.Typer(
-    name="cv-tailor",
+    name="pitwall",
     help="Bilingual CV & cover letter tailoring pipeline with truthfulness, Drive sync & interactive tracking.",
     no_args_is_help=True,
 )
@@ -798,7 +798,7 @@ def ui_cmd(
     project_root = _default_project_root()
     server = create_dashboard_server(project_root, host=host, port=port)
     url = f"http://{host}:{server.server_address[1]}/"
-    console.print(f"[green]cv-tailor dashboard running at:[/green] {url}")
+    console.print(f"[green]PitWall dashboard running at:[/green] {url}")
     console.print("Press Ctrl+C to stop.")
     if not no_open:
         webbrowser.open(url)
@@ -922,7 +922,7 @@ def email_setup_cmd(
     imap_port: Optional[int] = typer.Option(None, "--imap-port", help="IMAP SSL port"),
     skip_test: bool = typer.Option(False, "--skip-test", help="Save credentials without testing login"),
 ) -> None:
-    """Configure read-only Gmail IMAP credentials outside the repo (~/.config/cv-tailor/email.env)."""
+    """Configure read-only Gmail IMAP credentials outside the repo (~/.config/pitwall/email.env)."""
     project_root = _default_project_root()
     cfg = load_config(project_root)
 
@@ -932,7 +932,7 @@ def email_setup_cmd(
     except Exception:
         pass
 
-    console.print("[bold]cv-tailor Read-Only Gmail Setup[/bold]")
+    console.print("[bold]PitWall Read-Only Gmail Setup[/bold]")
     console.print(
         "This integration is strictly [green]read-only[/green] (IMAP4_SSL + readonly=True + BODY.PEEK). "
         "It cannot send, reply, delete, or change unread status.\n"
@@ -979,7 +979,7 @@ def email_setup_cmd(
         f"[green]Connected (read-only):[/green] {info.email} @ {info.imap_host} "
         f"[{info.mailbox}] — {info.message_count} message(s)."
     )
-    console.print("Next step: run [cyan].venv/bin/cv-tailor email-sync --days 14 --dry-run[/cyan] to preview matches.")
+    console.print("Next step: run [cyan].venv/bin/pitwall email-sync --days 14 --dry-run[/cyan] to preview matches.")
 
 
 @app.command("email-test")
@@ -989,7 +989,7 @@ def email_test_cmd() -> None:
     cfg = load_config(project_root)
     creds = load_email_credentials(cfg)
     if creds is None:
-        console.print("[yellow]Email sync not configured.[/yellow] Run '.venv/bin/cv-tailor email-setup'.")
+        console.print("[yellow]Email sync not configured.[/yellow] Run '.venv/bin/pitwall email-setup'.")
         raise typer.Exit(code=1)
 
     if creds.permission_warning:
@@ -1081,8 +1081,8 @@ def email_sync_cmd(
             )
         console.print(q_table)
         console.print(
-            "Review in browser via [cyan].venv/bin/cv-tailor ui[/cyan] or CLI via "
-            "[cyan].venv/bin/cv-tailor email-review[/cyan]."
+            "Review in browser via [cyan].venv/bin/pitwall ui[/cyan] or CLI via "
+            "[cyan].venv/bin/pitwall email-review[/cyan]."
         )
 
 
@@ -1165,8 +1165,8 @@ def email_review_cmd(
             p.subject[:50],
         )
     console.print(table)
-    console.print("Approve with: [cyan].venv/bin/cv-tailor email-review --approve <ID>[/cyan]")
-    console.print("Dismiss with: [cyan].venv/bin/cv-tailor email-review --dismiss <ID>[/cyan]")
+    console.print("Approve with: [cyan].venv/bin/pitwall email-review --approve <ID>[/cyan]")
+    console.print("Dismiss with: [cyan].venv/bin/pitwall email-review --dismiss <ID>[/cyan]")
 
 
 @app.command("email-timer")
@@ -1177,19 +1177,19 @@ def email_timer_cmd(
     """Install, remove, or inspect the optional user-level systemd background email-sync timer."""
     project_root = _default_project_root()
     systemd_dir = Path.home() / ".config" / "systemd" / "user"
-    service_name = "cv-tailor-email-sync.service"
-    timer_name = "cv-tailor-email-sync.timer"
+    service_name = "pitwall-email-sync.service"
+    timer_name = "pitwall-email-sync.timer"
     service_path = systemd_dir / service_name
     timer_path = systemd_dir / timer_name
 
     act = action.strip().lower()
     if act == "install":
         systemd_dir.mkdir(parents=True, exist_ok=True)
-        cv_bin = project_root / ".venv" / "bin" / "cv-tailor"
-        exec_cmd = f"{cv_bin} email-sync" if cv_bin.exists() else f"{sys.executable} -m cv_tailor.cli email-sync"
+        pw_bin = project_root / ".venv" / "bin" / "pitwall"
+        exec_cmd = f"{pw_bin} email-sync" if pw_bin.exists() else f"{sys.executable} -m pitwall.cli email-sync"
         service_content = (
             "[Unit]\n"
-            "Description=cv-tailor read-only Gmail job application sync\n"
+            "Description=PitWall read-only Gmail job application sync\n"
             "After=network-online.target\n\n"
             "[Service]\n"
             "Type=oneshot\n"
@@ -1198,7 +1198,7 @@ def email_timer_cmd(
         )
         timer_content = (
             "[Unit]\n"
-            "Description=Periodic cv-tailor read-only Gmail sync\n\n"
+            "Description=Periodic PitWall read-only Gmail sync\n\n"
             "[Timer]\n"
             "OnBootSec=2min\n"
             f"OnUnitActiveSec={interval}\n"
@@ -1217,7 +1217,7 @@ def email_timer_cmd(
         else:
             err = (res2.stderr or res1.stderr).strip()
             console.print(f"[yellow]Units written, but systemctl returned:[/yellow] {err}")
-            console.print("Run manually in your desktop session: systemctl --user daemon-reload && systemctl --user enable --now cv-tailor-email-sync.timer")
+            console.print("Run manually in your desktop session: systemctl --user daemon-reload && systemctl --user enable --now pitwall-email-sync.timer")
         return
 
     if act == "uninstall":
@@ -1226,7 +1226,7 @@ def email_timer_cmd(
             if p.exists():
                 p.unlink()
         subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True, text=True)
-        console.print("[green]Uninstalled cv-tailor email-sync systemd timer.[/green]")
+        console.print("[green]Uninstalled PitWall email-sync systemd timer.[/green]")
         return
 
     if act == "status":
@@ -1265,20 +1265,19 @@ def install_launcher_cmd(
     host: str = typer.Option("127.0.0.1", "--host", help="Bind address for dashboard server"),
     port: int = typer.Option(8765, "--port", "-p", help="HTTP port for dashboard server"),
 ) -> None:
-    """Install the desktop launcher ('PitWall') and global 'pitwall' / 'cv-dashboard' commands."""
+    """Install the desktop launcher ('PitWall'), 'pitwall-app' script, and 'pitwall' CLI link."""
     project_root = _default_project_root()
-    cv_bin = project_root / ".venv" / "bin" / "cv-tailor"
-    run_cmd = str(cv_bin) if cv_bin.exists() else f"{sys.executable} -m cv_tailor.cli"
+    pw_bin = project_root / ".venv" / "bin" / "pitwall"
 
     local_bin = Path.home() / ".local" / "bin"
     apps_dir = Path.home() / ".local" / "share" / "applications"
     icons_dir = Path.home() / ".local" / "share" / "icons" / "hicolor" / "scalable" / "apps"
-    state_dir = Path.home() / ".local" / "state" / "cv-tailor"
+    state_dir = Path.home() / ".local" / "state" / "pitwall"
 
     for d in (local_bin, apps_dir, icons_dir, state_dir):
         d.mkdir(parents=True, exist_ok=True)
 
-    launcher_script = local_bin / "pitwall"
+    launcher_script = local_bin / "pitwall-app"
     legacy_alias = local_bin / "cv-dashboard"
     health_url = f"http://{host}:{port}/api/health"
     version_url = f"http://{host}:{port}/api/version"
@@ -1302,7 +1301,7 @@ def install_launcher_cmd(
     q_py = shlex.quote(sys.executable)
     q_host = shlex.quote(host)
     q_port = shlex.quote(str(port))
-    q_run = shlex.quote(str(cv_bin)) if cv_bin.exists() else f"{q_py} -m cv_tailor.cli"
+    q_run = shlex.quote(str(pw_bin)) if pw_bin.exists() else f"{q_py} -m pitwall.cli"
 
     script_body = f"""#!/usr/bin/env bash
 set -euo pipefail
@@ -1370,16 +1369,16 @@ fi
     launcher_script.write_text(script_body, encoding="utf-8")
     os.chmod(launcher_script, 0o755)
 
-    # Keep cv-dashboard as a backwards-compatible alias to pitwall
+    # Keep cv-dashboard as a backwards-compatible alias to pitwall-app
     if legacy_alias.is_symlink() or legacy_alias.exists():
         legacy_alias.unlink()
     legacy_alias.symlink_to(launcher_script)
 
-    if cv_bin.exists():
-        cli_symlink = local_bin / "cv-tailor"
+    if pw_bin.exists():
+        cli_symlink = local_bin / "pitwall"
         if cli_symlink.is_symlink() or cli_symlink.exists():
             cli_symlink.unlink()
-        cli_symlink.symlink_to(cv_bin)
+        cli_symlink.symlink_to(pw_bin)
 
     icon_path = icons_dir / "pitwall.svg"
     icon_path.write_text(_DASHBOARD_SVG_ICON, encoding="utf-8")
@@ -1391,7 +1390,7 @@ fi
         "Version=1.0\n"
         "Type=Application\n"
         "Name=PitWall\n"
-        "Comment=Formula 1 Career Telemetry & Job Application Command Center\n"
+        "Comment=Career Telemetry & Job Application Command Center\n"
         f"Exec={launcher_script}\n"
         f"Icon={icon_path}\n"
         "Categories=Office;Utility;\n"
@@ -1411,17 +1410,18 @@ fi
 
     subprocess.run(["update-desktop-database", str(apps_dir)], capture_output=True, text=True)
 
-    console.print(f"[green]Installed command:[/green] {launcher_script} (alias: cv-dashboard)")
-    if cv_bin.exists():
-        console.print(f"[green]Linked CLI:[/green]        {local_bin / 'cv-tailor'} -> {cv_bin}")
-    console.print(f"[green]Installed desktop:[/green] {desktop_path}")
-    console.print("Launch anytime from your desktop app launcher ('PitWall') or run [cyan]pitwall[/cyan].")
+    console.print(f"[green]Installed app launcher:[/green] {launcher_script} (alias: cv-dashboard)")
+    if pw_bin.exists():
+        console.print(f"[green]Linked CLI:[/green]            {local_bin / 'pitwall'} -> {pw_bin}")
+    console.print(f"[green]Installed desktop:[/green]     {desktop_path}")
+    console.print("Launch anytime from your desktop app launcher ('PitWall') or run [cyan]pitwall-app[/cyan].")
 
 
 @app.command("uninstall-launcher")
 def uninstall_launcher_cmd() -> None:
     """Remove the PitWall desktop launcher entry and helper scripts."""
     targets = [
+        Path.home() / ".local" / "bin" / "pitwall-app",
         Path.home() / ".local" / "bin" / "pitwall",
         Path.home() / ".local" / "bin" / "cv-dashboard",
         Path.home() / ".local" / "bin" / "cv-tailor",
@@ -1695,7 +1695,7 @@ def scan_show_cmd(
 
 @app.command("init")
 def init_cmd(
-    force: bool = typer.Option(False, "--force", help="Overwrite existing master_cv.yaml or cv-tailor.toml"),
+    force: bool = typer.Option(False, "--force", help="Overwrite existing master_cv.yaml or pitwall.toml"),
     agent: Optional[str] = typer.Option(
         None,
         "--agent",
@@ -1706,7 +1706,7 @@ def init_cmd(
     project_root = Path.cwd()
     pairs = [
         (project_root / "data" / "master_cv.example.yaml", project_root / "data" / "master_cv.yaml"),
-        (project_root / "cv-tailor.example.toml", project_root / "cv-tailor.toml"),
+        (project_root / "pitwall.example.toml", project_root / "pitwall.toml"),
     ]
     created: list[Path] = []
     for src, dst in pairs:
@@ -1722,7 +1722,7 @@ def init_cmd(
         console.print(f"[green]Created:[/green] {dst}")
 
     if agent is not None:
-        cfg_path = project_root / "cv-tailor.toml"
+        cfg_path = project_root / "pitwall.toml"
         cfg = load_config(project_root)
         try:
             new_agent = AgentConfig.model_validate({**cfg.agent.model_dump(), "preset": agent.strip().lower()})
@@ -1734,9 +1734,9 @@ def init_cmd(
 
     console.print("\nNext steps:")
     console.print("  1. Edit [cyan]data/master_cv.yaml[/cyan] with your own verified experience and skills.")
-    console.print("  2. Run  [cyan]uv run cv-tailor validate-master[/cyan]")
-    console.print("  3. Run  [cyan]uv run cv-tailor agent-setup[/cyan] to choose your preferred AI agent CLI.")
-    console.print("  4. Run  [cyan]uv run cv-tailor ui[/cyan] to open PitWall.")
+    console.print("  2. Run  [cyan]uv run pitwall validate-master[/cyan]")
+    console.print("  3. Run  [cyan]uv run pitwall agent-setup[/cyan] to choose your preferred AI agent CLI.")
+    console.print("  4. Run  [cyan]uv run pitwall ui[/cyan] to open PitWall.")
 
 
 @app.command("agent-status")
@@ -1805,7 +1805,7 @@ def agent_setup_cmd(
         help="Browser tool guidance (auto|brave-devtools|playwright|chrome-devtools|manual)",
     ),
 ) -> None:
-    """Configure which AI agent CLI PitWall launches (saved to [agent] in cv-tailor.toml)."""
+    """Configure which AI agent CLI PitWall launches (saved to [agent] in pitwall.toml)."""
     project_root = _default_project_root()
     cfg = load_config(project_root)
 
@@ -1855,7 +1855,7 @@ def agent_setup_cmd(
         console.print(f"[red]ERROR:[/red] Invalid agent configuration: {exc}")
         raise typer.Exit(code=1)
 
-    cfg_path = project_root / "cv-tailor.toml"
+    cfg_path = project_root / "pitwall.toml"
     save_agent_config(cfg_path, new_agent)
     resolved = resolve_agent(new_agent)
     console.print(f"[green]Saved [agent] config to {cfg_path}[/green]")

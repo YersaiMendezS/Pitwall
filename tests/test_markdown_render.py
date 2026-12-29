@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cv_tailor.markdown_render import render_markdown_html
+from pitwall.markdown_render import render_markdown_html
 
 
 def test_markdown_renders_headings_lists_links_and_gfm_table() -> None:

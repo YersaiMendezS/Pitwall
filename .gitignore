@@ -9,11 +9,12 @@ __pycache__/
 # Temp / preview artifacts
 *.tmp
 *.html
-!src/cv_tailor/templates/*.html
+!src/pitwall/templates/*.html
 /tmp_preview/
 
 # Personal data & local workspace config (use *.example.* templates instead)
 data/master_cv.yaml
+pitwall.toml
 cv-tailor.toml
 applications/
 .env

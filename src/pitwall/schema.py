@@ -9,7 +9,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from cv_tailor.formatting import DocLabel, infer_platform, normalize_doc_label, parse_fit_score
+from pitwall.formatting import DocLabel, infer_platform, normalize_doc_label, parse_fit_score
 
 Lang = Literal["en", "es"]
 ApplicationStatusValue = Literal[

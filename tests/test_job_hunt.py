@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from cv_tailor.config import AgentConfig
-from cv_tailor.job_hunt import (
+from pitwall.config import AgentConfig
+from pitwall.job_hunt import (
     JOB_HUNT_PLATFORMS,
     build_apply_prompt,
     build_blocker_resume_prompt,
@@ -23,7 +23,7 @@ from cv_tailor.job_hunt import (
     resolve_agent,
     sync_runtime_scan_session,
 )
-from cv_tailor.scan_state import load_scan_state, start_scan_run
+from pitwall.scan_state import load_scan_state, start_scan_run
 
 
 def test_build_job_hunt_prompt_shortlist_and_tailor_modes() -> None:
@@ -54,7 +54,7 @@ def test_build_job_hunt_prompt_shortlist_and_tailor_modes() -> None:
     assert "OCCMundial" in tailor_prompt
     assert "Tailor Mode" in tailor_prompt
     assert "Playwright" in tailor_prompt
-    assert "cv-tailor" in tailor_prompt
+    assert "pitwall" in tailor_prompt
 
 
 def test_build_job_hunt_prompt_validation_errors() -> None:
@@ -106,7 +106,7 @@ def test_launch_antigravity_scan_constructs_detached_foot_command(tmp_path: Path
 
 def test_pluggable_agents_resume_and_clipboard_fallback(tmp_path: Path, monkeypatch) -> None:
     captured: list[list[str]] = []
-    monkeypatch.setattr("cv_tailor.job_hunt._resolve_binary", lambda name, which, fallbacks=(): which(name))
+    monkeypatch.setattr("pitwall.job_hunt._resolve_binary", lambda name, which, fallbacks=(): which(name))
 
     class DummyProc:
         pid = 11111

@@ -14,15 +14,15 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from cv_tailor.archive import (
+from pitwall.archive import (
     app_id_for,
     applications_root,
     find_dist_artifacts,
     iter_application_dirs,
     update_status_file,
 )
-from cv_tailor.config import CvTailorConfig, check_export_mount, load_config
-from cv_tailor.schema import (
+from pitwall.config import PitWallConfig, check_export_mount, load_config
+from pitwall.schema import (
     STATUS_LABELS,
     STATUS_ORDER,
     load_status,
@@ -151,7 +151,7 @@ def _save_sync_state(root: Path, rows: list[TrackerRow], csv_path: Path, xlsx_pa
     state_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
-def collect_tracker_rows(project_root: Path, *, config: CvTailorConfig | None = None) -> list[TrackerRow]:
+def collect_tracker_rows(project_root: Path, *, config: PitWallConfig | None = None) -> list[TrackerRow]:
     """Scan all application folders and build normalized TrackerRow records."""
     cfg = config or load_config(project_root)
     root = applications_root(project_root, cfg)
@@ -254,7 +254,7 @@ def _read_csv_edits(csv_path: Path) -> dict[str, dict[str, str]]:
 def import_tracker_edits(
     project_root: Path,
     *,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
 ) -> tuple[list[str], list[str]]:
     """Import user edits made externally in tracker.xlsx or index.csv back into status.yaml."""
     cfg = config or load_config(project_root)
@@ -560,7 +560,7 @@ def _write_xlsx(
 
     # Sheet 2: Dynamic Summary & Funnel
     ws_sum = wb.create_sheet("Summary")
-    ws_sum["A1"] = "cv-tailor Application Summary"
+    ws_sum["A1"] = "pitwall Application Summary"
     ws_sum["A1"].font = Font(name="Calibri", size=14, bold=True, color="1B365D")
 
     ws_sum["A3"] = "Status"
@@ -632,7 +632,7 @@ def _write_xlsx(
 def sync_tracker(
     project_root: Path,
     *,
-    config: CvTailorConfig | None = None,
+    config: PitWallConfig | None = None,
     import_edits: bool = True,
     export_drive: bool = False,
 ) -> SyncResult:

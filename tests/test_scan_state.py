@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from cv_tailor.scan_state import (
+from pitwall.scan_state import (
     add_custom_title,
     add_scan_blocker,
     clear_scan_results,
