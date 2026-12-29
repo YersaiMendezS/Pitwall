@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="cv-tailor-token" content="{{CSRF_TOKEN}}" />
+  <title>PitWall — Career Telemetry</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #131722;
+      --panel-alt: #0f131c;
+      --border: #252c3d;
+      --text: #f4f6fa;
+      --muted: #8e9aaf;
+      --accent: #27f4d2;       /* Mercedes Petronas Teal */
+      --accent-dark: #0e9f89;
+      --ok: #229971;           /* Aston Martin Racing Green */
+      --warn: #ff8000;         /* McLaren Papaya */
+      --err: #e8002d;          /* Ferrari Rosso Corsa */
+      --ferrari: #e8002d;
+      --mclaren: #ff8000;
+      --mercedes: #27f4d2;
+      --redbull: #3671c6;
+      --rb-gold: #ffd700;
+      --aston: #229971;
+      --alpine: #ff87bc;
+      --williams: #64c4ff;
+      --kick: #52e252;
+      --haas: #b6babd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 2px,
+          transparent 2px,
+          transparent 8px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 2px,
+          transparent 2px,
+          transparent 8px
+        );
+      color: var(--text);
+      font-size: 14px;
+    }
+    .f1-stripe {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        #e8002d 0%, #e8002d 14%,
+        #ff8000 14%, #ff8000 28%,
+        #ffd700 28%, #ffd700 38%,
+        #229971 38%, #229971 52%,
+        #27f4d2 52%, #27f4d2 66%,
+        #64c4ff 66%, #64c4ff 78%,
+        #3671c6 78%, #3671c6 89%,
+        #ff87bc 89%, #ff87bc 95%,
+        #52e252 95%, #52e252 100%
+      );
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      background: linear-gradient(180deg, #171c29 0%, #131722 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-mark .accent-red { color: var(--ferrari); }
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(232, 0, 45, 0.16);
+      border: 1px solid rgba(232, 0, 45, 0.55);
+      color: #ff6b81;
+    }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .drive-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .email-panel {
+      background: var(--panel);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .email-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .email-panel-head h2 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .email-cards { display: grid; gap: 10px; }
+    .email-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .email-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .email-card-meta { color: var(--muted); font-size: 12px; }
+    .email-snippet {
+      color: #cbd5e1;
+      font-size: 12.5px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 3px solid var(--accent-dark);
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+    .email-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .email-controls input, .email-controls select { font-size: 12px; padding: 5px 8px; }
+    .tag-untracked { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .tag-ambiguous { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .tag-update { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; }
+    button.btn-ok { background: #15803d; }
+    button.btn-ok:hover { background: #22c55e; color: #052e16; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #0b1220;
+      border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    button {
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: var(--mercedes); color: #052e2b; }
+    button.btn-ferrari {
+      background: var(--ferrari);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(255, 107, 129, 0.35);
+    }
+    button.btn-ferrari:hover { background: #ff1e47; color: #fff; }
+    button.btn-teal {
+      background: #0d6e63;
+      color: #e6fffb;
+    }
+    button.btn-teal:hover { background: var(--mercedes); color: #042f2e; }
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    button.ghost:hover { border-color: var(--mercedes); color: var(--mercedes); background: transparent; }
+
+    .container { padding: 18px 24px 40px; max-width: 1600px; margin: 0 auto; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--team-color, var(--mercedes));
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+    .kpi-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    input[type="search"], select, input[type="text"] {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    input[type="search"] { flex: 1 1 220px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--panel-alt);
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    tr:hover td { background: rgba(56, 189, 248, 0.05); }
+    .company { font-weight: 700; color: #f8fafc; }
+    .role { color: #cbd5e1; font-size: 13px; }
+    .submeta { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .fit-high { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .fit-mid { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .fit-low { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .followup {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+    }
+    select.status-select {
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 5px 8px;
+      cursor: pointer;
+    }
+    .status-draft { background: #232836; color: #b6babd; }
+    .status-ready { background: #102a43; color: #64c4ff; }
+    .status-sent { background: #162a52; color: #93c5fd; }
+    .status-received { background: #0b3b38; color: #27f4d2; }
+    .status-viewed { background: #0e4747; color: #5eead4; }
+    .status-in_process { background: #4a2506; color: #ff9e44; }
+    .status-interview { background: #4a1533; color: #ff87bc; }
+    .status-offer { background: #0e3d2e; color: #4ade80; }
+    .status-accepted { background: #113d1c; color: #52e252; }
+    .status-not_selected { background: #4d0b18; color: #ff6b81; }
+    .status-ghosted { background: #1f2430; color: #94a3b8; }
+    .status-withdrawn { background: #1f2430; color: #94a3b8; }
+
+    .links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    a.chip {
+      color: var(--accent);
+      text-decoration: none;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    a.chip:hover { background: rgba(56, 189, 248, 0.15); }
+    .notes-input { width: 100%; min-width: 170px; font-size: 12px; padding: 5px 8px; }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 20px;
+    }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 860px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-actions { display: flex; align-items: center; gap: 8px; }
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+    .modal-body.md-raw {
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .modal-body.md-rendered h1 { font-size: 20px; margin: 0 0 12px; color: #f8fafc; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .modal-body.md-rendered h2 { font-size: 16px; margin: 18px 0 8px; color: #7dd3fc; }
+    .modal-body.md-rendered h3 { font-size: 14px; margin: 14px 0 6px; color: #cbd5e1; }
+    .modal-body.md-rendered h4 { font-size: 13px; margin: 10px 0 4px; color: var(--muted); }
+    .modal-body.md-rendered p { margin: 0 0 10px; }
+    .modal-body.md-rendered ul, .modal-body.md-rendered ol { margin: 0 0 10px; padding-left: 22px; }
+    .modal-body.md-rendered li { margin-bottom: 4px; }
+    .modal-body.md-rendered hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+    .modal-body.md-rendered a { color: var(--accent); text-decoration: underline; word-break: break-word; }
+    .modal-body.md-rendered code {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #bae6fd;
+    }
+    .modal-body.md-rendered pre {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      overflow-x: auto;
+      margin: 0 0 12px;
+    }
+    .modal-body.md-rendered pre code { border: none; padding: 0; background: transparent; }
+    .modal-body.md-rendered blockquote {
+      margin: 0 0 10px;
+      padding: 6px 12px;
+      border-left: 3px solid var(--accent-dark);
+      background: rgba(15, 23, 42, 0.55);
+      color: #cbd5e1;
+      border-radius: 4px;
+    }
+    .md-table-wrap { overflow-x: auto; margin: 10px 0 14px; border: 1px solid var(--border); border-radius: 8px; }
+    .modal-body.md-rendered table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .modal-body.md-rendered th, .modal-body.md-rendered td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .modal-body.md-rendered th { background: var(--panel-alt); color: #7dd3fc; text-transform: none; font-size: 12px; cursor: default; }
+
+    /* Visual Analytics */
+    .analytics-wrap { margin-bottom: 16px; }
+    .analytics-bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .analytics-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .chart-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .chart-head h3 { margin: 0; font-size: 14px; color: #f8fafc; }
+    .hbar-list { display: flex; flex-direction: column; gap: 7px; }
+    .hbar-row {
+      display: grid;
+      grid-template-columns: 128px 1fr 66px;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+    .hbar-row:hover { background: rgba(56, 189, 248, 0.08); }
+    .hbar-row.active { background: rgba(56, 189, 248, 0.16); outline: 1px solid rgba(56, 189, 248, 0.45); }
+    .hbar-label { font-size: 12px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hbar-label-wrap { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .hbar-toggle {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 4px;
+      padding: 0 4px;
+      font-size: 10px;
+      line-height: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .hbar-toggle:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+    .company-sublist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 2px 0 4px 12px;
+      padding: 6px 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--accent-dark);
+      border-radius: 6px;
+    }
+    .company-chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .company-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .company-chip.active { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: #7dd3fc; font-weight: 700; }
+    .hbar-track { height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid #1e293b; }
+    .hbar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .hbar-val { font-size: 11.5px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .outcomes-row { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .outcome-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .outcome-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .vbars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 112px;
+      padding: 8px 4px 2px;
+      border-bottom: 1px solid var(--border);
+    }
+    .vbar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; min-width: 24px; }
+    .vbar-num { font-size: 10.5px; color: var(--muted); }
+    .vbar-fill { width: 100%; max-width: 28px; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, #ff8000, #e8002d); min-height: 4px; }
+    .vbar-lbl { font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .split-row { display: flex; flex-direction: column; gap: 6px; }
+    .stacked-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: #0f172a; }
+    .split-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--muted); }
+
+    /* Scan Platforms Modal */
+    .scan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+    .scan-plat-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--team-color, var(--mercedes));
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .scan-plat-card:hover { border-color: var(--mercedes); }
+    .scan-plat-card input[type="checkbox"] { accent-color: var(--ferrari); width: 15px; height: 15px; cursor: pointer; }
+    .scan-plat-name { font-weight: 700; font-size: 13px; color: var(--text); }
+    .scan-plat-domain { font-size: 11px; color: var(--muted); }
+    .scan-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .scan-field { display: flex; flex-direction: column; gap: 5px; }
+    .scan-field label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 700; }
+    .scan-field textarea {
+      background: #0b0d12;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      resize: vertical;
+      min-height: 54px;
+    }
+    .scan-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Email Action Links */
+    .email-action-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    a.action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+    a.action-btn:hover { background: rgba(56, 189, 248, 0.25); }
+    a.action-btn.gmail {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: var(--border);
+      color: #e2e8f0;
+    }
+    a.action-btn.gmail:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Pagination */
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .page-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .page-btn {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .page-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: #0f172a; }
+    .page-btn.active { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+    .page-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* Pit-Stop Global Banner & Tabs */
+    .pitstop-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 24px;
+      background: linear-gradient(90deg, rgba(232, 0, 45, 0.24) 0%, rgba(19, 23, 34, 0.96) 70%);
+      border-bottom: 1px solid rgba(232, 0, 45, 0.65);
+      color: #fff;
+    }
+    .pitstop-banner-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pitstop-banner-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .tab-btn:hover { border-color: var(--mercedes); color: var(--text); background: var(--panel); }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #1a2133 0%, #131722 100%);
+      color: #fff;
+      border-color: var(--mercedes);
+      box-shadow: inset 0 -2px 0 var(--ferrari);
+    }
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-count-match { background: rgba(39, 244, 210, 0.18); color: #27f4d2; }
+    .tab-count-near { background: rgba(255, 128, 0, 0.22); color: #ffb366; }
+    .tab-count-blk { background: rgba(232, 0, 45, 0.28); color: #ff6b81; }
+    @keyframes pitPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(232, 0, 45, 0.55); }
+      50% { box-shadow: 0 0 0 5px rgba(232, 0, 45, 0); }
+    }
+    .pulse-alert { animation: pitPulse 1.8s infinite; }
+
+    /* Race Control View */
+    .rc-header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--ferrari);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .rc-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .rc-status-idle { background: #1f2430; color: #94a3b8; }
+    .rc-status-scanning { background: #162a52; color: #64c4ff; }
+    .rc-status-ready { background: #0b3b38; color: #27f4d2; }
+    .rc-status-applying { background: #4a2506; color: #ff9e44; }
+    .rc-status-blocked { background: #4d0b18; color: #ff6b81; }
+    .rc-status-completed { background: #0e3d2e; color: #4ade80; }
+
+    .blocker-panel {
+      background: var(--panel);
+      border: 1px solid rgba(232, 0, 45, 0.65);
+      border-left: 4px solid var(--ferrari);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .blocker-cards { display: grid; gap: 10px; margin-top: 10px; }
+    .blocker-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .blocker-msg {
+      background: rgba(11, 13, 18, 0.75);
+      border-left: 3px solid var(--ferrari);
+      padding: 7px 10px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+    .blocker-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .titles-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .titles-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .title-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .title-chip button {
+      background: transparent;
+      color: var(--muted);
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+      border-radius: 4px;
+    }
+    .title-chip button:hover { color: #ff6b81; background: transparent; }
+
+    .bulk-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .scan-section { margin-bottom: 20px; }
+    .scan-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .scan-section-head h2 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .scan-job-list { display: grid; gap: 10px; }
+    .scan-job-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--team-color, var(--mercedes));
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scan-job-card.is-skipped { opacity: 0.58; }
+    .scan-job-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .scan-job-left { display: flex; align-items: flex-start; gap: 10px; }
+    .scan-job-left input[type="checkbox"] { width: 16px; height: 16px; margin-top: 3px; accent-color: var(--ferrari); cursor: pointer; }
+    .scan-job-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+    .scan-doubts-box {
+      background: rgba(255, 128, 0, 0.1);
+      border: 1px solid rgba(255, 128, 0, 0.4);
+      border-left: 3px solid var(--mclaren);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      color: #ffd4a3;
+    }
+    .scan-job-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .state-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #cbd5e1;
+    }
+    .state-applied { background: #0e3d2e; border-color: #229971; color: #86efac; }
+    .state-applying { background: #4a2506; border-color: #ff8000; color: #fdba74; }
+    .state-needs_action { background: #4d0b18; border-color: #e8002d; color: #fca5a5; }
+    .state-skipped { background: #1f2430; color: #94a3b8; }
+    .rc-empty {
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="f1-stripe"></div>
+  <header>
+    <div class="brand">
+      <h1>
+        <span class="brand-mark">PIT<span class="accent-red">WALL</span></span>
+        <span class="brand-badge">F1 TELEMETRY</span>
+      </h1>
+      <p>Career Command Center &rarr; Applications, Read-Only Gmail Sync &amp; Google Drive</p>
+    </div>
+    <div class="drive-bar">
+      <button id="scanPlatformsBtn" class="btn-ferrari" onclick="openScanModal()">&#127937; Scan Platforms</button>
+      <button id="agentSettingsBtn" class="ghost" onclick="openAgentModal()" title="Configure AI Agent CLI">&#9881; Agent</button>
+      <span class="pill" id="emailPill" title="Read-only Gmail IMAP"><span id="emailDot" class="dot"></span><span id="emailLabel">Checking Email...</span></span>
+      <button id="syncEmailBtn" class="btn-teal" onclick="syncEmail()">Sync Email</button>
+      <span class="pill"><span id="driveDot" class="dot"></span><span id="driveLabel">Checking Drive...</span></span>
+      <button id="syncDriveBtn" onclick="syncDrive()">Sync to Drive</button>
+    </div>
+  </header>
+
+  <div id="staleServerBanner" class="pitstop-banner" style="background:linear-gradient(90deg, rgba(255, 128, 0, 0.24) 0%, rgba(19, 23, 34, 0.96) 70%);border-bottom-color:rgba(255, 128, 0, 0.7)"></div>
+  <div id="pitStopBanner" class="pitstop-banner"></div>
+
+  <div class="container">
+    <div class="tab-bar">
+      <button id="tabApplications" class="tab-btn active" onclick="switchTab('applications')">
+        Telemetry &amp; Applications
+      </button>
+      <button id="tabScan" class="tab-btn" onclick="switchTab('scan')">
+        &#127937; Scan Results &amp; Race Control
+        <span id="tabMatchBadge" class="tab-count tab-count-match">0</span>
+        <span id="tabNearBadge" class="tab-count tab-count-near">0</span>
+        <span id="tabBlockerBadge" class="tab-count tab-count-blk" style="display:none">0</span>
+      </button>
+    </div>
+
+    <div id="viewApplications">
+    <div class="kpis" id="kpis"></div>
+
+    <section class="analytics-wrap">
+      <div class="analytics-bar-head">
+        <span class="analytics-title">Visual Pipeline &amp; Sources</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="clearFunnelBtn" class="ghost" style="display:none" onclick="clearFunnelFilter()">Clear Funnel Filter</button>
+          <button id="clearDirectBtn" class="ghost" style="display:none" onclick="clearDirectCompanyFilter()">Clear Company Filter</button>
+          <button id="toggleChartsBtn" class="ghost" onclick="toggleCharts()">Hide Charts</button>
+        </div>
+      </div>
+      <div class="analytics-grid" id="analyticsGrid"></div>
+    </section>
+
+    <section id="emailPanel" class="email-panel">
+      <div class="email-panel-head">
+        <h2>
+          Pending Email Updates
+          <span id="emailPendingBadge" class="badge tag-update">0</span>
+        </h2>
+        <span class="submeta">Read-only Gmail sync &middot; Open portal link to verify exact status before approving</span>
+      </div>
+      <div id="emailCards" class="email-cards"></div>
+    </section>
+
+    <div class="filters">
+      <input id="searchBox" type="search" placeholder="Search company, role, notes..." oninput="onFilterChange()" />
+      <select id="statusFilter" onchange="onFilterChange()"><option value="">All Statuses</option></select>
+      <select id="monthFilter" onchange="onFilterChange()"><option value="">All Months</option></select>
+      <select id="langFilter" onchange="onFilterChange()">
+        <option value="">All Languages</option>
+        <option value="en">EN</option>
+        <option value="es">ES</option>
+      </select>
+      <select id="platformFilter" onchange="onFilterChange()"><option value="">All Platforms</option></select>
+      <select id="minFitFilter" onchange="onFilterChange()">
+        <option value="0">Any Fit %</option>
+        <option value="75">75%+ Fit</option>
+        <option value="80">80%+ Fit</option>
+        <option value="85">85%+ Fit</option>
+      </select>
+      <select id="pageSizeSelect" onchange="onPageSizeChange()" title="Applications per page">
+        <option value="10" selected>10 / page</option>
+        <option value="25">25 / page</option>
+        <option value="50">50 / page</option>
+        <option value="0">Show All</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="setSort('date')">Month / Date</th>
+            <th onclick="setSort('company')">Company &amp; Role</th>
+            <th onclick="setSort('location')">Location</th>
+            <th onclick="setSort('language')">Lang</th>
+            <th onclick="setSort('status')">Status</th>
+            <th onclick="setSort('fit_pct')">Fit</th>
+            <th onclick="setSort('platform')">Platform / Mode</th>
+            <th>Documents &amp; Links</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="rowsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar" id="paginationBar"></div>
+    </div>
+
+    <div id="viewScan" style="display:none">
+      <div class="rc-header" id="rcHeader"></div>
+
+      <section id="scanBlockersPanel" class="blocker-panel"></section>
+
+      <div class="titles-bar">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+          <strong style="font-size:12.5px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted)">
+            Custom Search Job Titles (Included in Next Scans)
+          </strong>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input id="newCustomTitleInput" type="text" placeholder="e.g. Technical Support Engineer, SQL Analyst" style="min-width:250px;padding:5px 9px;font-size:12.5px"
+              onkeydown="if (event.key === 'Enter') { event.preventDefault(); addCustomTitleFromInput('newCustomTitleInput'); }" />
+            <button type="button" class="btn-teal" style="padding:5px 11px;font-size:12px" onclick="addCustomTitleFromInput('newCustomTitleInput')">+ Add Title</button>
+          </div>
+        </div>
+        <div id="scanCustomTitlesChips" class="titles-chips"></div>
+      </div>
+
+      <div class="bulk-bar" id="scanBulkBar"></div>
+
+      <div id="scanResultsContainer"></div>
+    </div>
+  </div>
+
+  <div id="docModal" class="modal-backdrop" onclick="if (event.target === this) closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modalTitle">Document</strong>
+        <div class="modal-actions">
+          <button id="modalModeBtn" class="ghost" onclick="toggleModalMode()">View Raw</button>
+          <button class="ghost" onclick="closeModal()">Close</button>
+        </div>
+      </div>
+      <div id="modalBody" class="modal-body md-rendered"></div>
+    </div>
+  </div>
+
+  <div id="scanModal" class="modal-backdrop" onclick="if (event.target === this) closeScanModal()">
+    <div class="modal" style="max-width:740px">
+      <div class="modal-head">
+        <strong>&#127937; PitWall Job Hunt — Scan Platforms</strong>
+        <button class="ghost" onclick="closeScanModal()">Close</button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span id="scanModalSubtitle" class="submeta" style="font-size:12px">Select job boards for your configured agent to scan (skips roles already in index.csv)</span>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="ghost" onclick="setAllScanPlatforms(true)">Select All</button>
+            <button type="button" class="ghost" onclick="setAllScanPlatforms(false)">Clear</button>
+          </div>
+        </div>
+        <div id="scanPlatformsGrid" class="scan-grid"></div>
+
+        <div class="scan-form-grid">
+          <div class="scan-field">
+            <label for="scanRoleFocus">Role Focus</label>
+            <select id="scanRoleFocus">
+              <option value="all">All Targets (job-search-expander)</option>
+              <option value="core_dev">Core Dev (.NET / C# / Full-Stack)</option>
+              <option value="support_solutions">Support &amp; Solutions Engineer</option>
+              <option value="data_qa">Data &amp; QA Automation Pivots</option>
+            </select>
+          </div>
+          <div class="scan-field">
+            <label for="scanRecency">Posting Recency</label>
+            <select id="scanRecency">
+              <option value="24h">Past 24 Hours</option>
+              <option value="week" selected>Past Week</option>
+              <option value="any">Any Recent</option>
+            </select>
+          </div>
+          <div class="scan-field">
+            <label for="scanMode">Action After Scan</label>
+            <select id="scanMode">
+              <option value="shortlist" selected>Scan &amp; Send Results to PitWall</option>
+              <option value="tailor">Scan, Tailor CVs &amp; Send to PitWall</option>
+              <option value="apply">Scan, Tailor &amp; Apply to Strong Matches (&gt;=80%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="scan-field" style="margin-bottom:10px">
+          <label>Custom Target Job Titles (saved across scans)</label>
+          <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
+            <input id="modalCustomTitleInput" type="text" placeholder="Add a job title to include (e.g. Analista SQL)" style="flex:1;padding:6px 9px;font-size:12.5px"
+              onkeydown="if (event.key === 'Enter') { event.preventDefault(); addCustomTitleFromInput('modalCustomTitleInput'); }" />
+            <button type="button" class="btn-teal" style="padding:6px 11px;font-size:12px" onclick="addCustomTitleFromInput('modalCustomTitleInput')">+ Add Title</button>
+          </div>
+          <div id="modalCustomTitlesChips" class="titles-chips"></div>
+        </div>
+
+        <div class="scan-field" style="margin-bottom:10px">
+          <label for="scanCustomUrls">Custom Career / Search URLs (optional)</label>
+          <textarea id="scanCustomUrls" placeholder="https://careers.example.com/jobs (comma or newline separated)"></textarea>
+        </div>
+
+        <div class="scan-field" style="margin-bottom:14px">
+          <label for="scanExtraNotes">Extra Instructions (optional)</label>
+          <input id="scanExtraNotes" type="text" placeholder="e.g. Focus on hybrid or remote Backend / Full-Stack roles" />
+        </div>
+
+        <div class="scan-footer">
+          <span id="scanLaunchHint" class="submeta">Opens an interactive agent terminal in the project workspace</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button type="button" class="ghost" onclick="copyScanPrompt()">Copy Prompt</button>
+            <button type="button" id="launchScanBtn" class="btn-ferrari" onclick="launchScan()">Launch Scan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="agentModal" class="modal-backdrop" onclick="if (event.target === this) closeAgentModal()">
+    <div class="modal" style="max-width:560px">
+      <div class="modal-head">
+        <strong>&#9881; AI Agent Settings</strong>
+        <button class="ghost" onclick="closeAgentModal()">Close</button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px">
+        <div class="scan-field" style="margin-bottom:10px">
+          <label for="agentPresetSelect">Agent Preset</label>
+          <select id="agentPresetSelect" onchange="toggleCustomAgentFields()">
+            <option value="auto">Auto-detect installed CLI (fallback: Copy Prompt)</option>
+            <option value="antigravity">Antigravity (agy)</option>
+            <option value="claude">Claude Code (claude)</option>
+            <option value="codex">Codex (codex)</option>
+            <option value="gemini">Gemini CLI (gemini)</option>
+            <option value="opencode">OpenCode (opencode)</option>
+            <option value="custom">Custom CLI Command</option>
+            <option value="clipboard">Copy Prompt Only (No CLI)</option>
+          </select>
+        </div>
+        <div class="scan-field" style="margin-bottom:10px">
+          <label for="agentBrowserSelect">Browser Tool Guidance</label>
+          <select id="agentBrowserSelect">
+            <option value="auto">Auto (preset default)</option>
+            <option value="brave-devtools">brave-devtools</option>
+            <option value="playwright">Playwright MCP</option>
+            <option value="chrome-devtools">chrome-devtools MCP</option>
+            <option value="manual">Manual / Fetch JD</option>
+          </select>
+        </div>
+        <div class="scan-field" style="margin-bottom:10px">
+          <label for="agentTerminalInput">Terminal Emulator</label>
+          <input id="agentTerminalInput" type="text" placeholder="auto (or foot, kitty, alacritty, ghostty, gnome-terminal, none)" />
+        </div>
+        <div id="customAgentFields" style="display:none">
+          <div class="scan-field" style="margin-bottom:10px">
+            <label for="agentCustomName">Display Name</label>
+            <input id="agentCustomName" type="text" placeholder="e.g. My Agent" />
+          </div>
+          <div class="scan-field" style="margin-bottom:10px">
+            <label for="agentCustomCmd">New Session Command (argv, uses {prompt})</label>
+            <input id="agentCustomCmd" type="text" placeholder='e.g. my-agent --prompt "{prompt}"' />
+          </div>
+          <div class="scan-field" style="margin-bottom:10px">
+            <label for="agentCustomResume">Resume Command (optional, uses {session_id} and {prompt})</label>
+            <input id="agentCustomResume" type="text" placeholder='e.g. my-agent --resume {session_id} --prompt "{prompt}"' />
+          </div>
+          <div class="scan-field" style="margin-bottom:10px">
+            <label for="agentCustomContinue">Continue Latest Command (optional, uses {prompt})</label>
+            <input id="agentCustomContinue" type="text" placeholder='e.g. my-agent --continue --prompt "{prompt}"' />
+          </div>
+        </div>
+        <div id="agentDetectedStatus" class="submeta" style="margin-bottom:12px"></div>
+        <div class="scan-footer">
+          <span class="submeta">Saved to cv-tailor.toml (never uses shell=True)</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button type="button" class="ghost" onclick="closeAgentModal()">Cancel</button>
+            <button type="button" class="btn-teal" onclick="saveAgentSettings()">Save Agent</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let STATE = { applications: [], statuses: [], summary: {}, drive: {}, email: {}, analytics: {}, agent: { preset: "auto", name: "Agent", mode: "cli", browser_tool: "auto", detected_agents: [] }, scan: { active_scan: { status: "idle" }, custom_titles: [], jobs: [], blockers: [], counts: {} } };
+    const CSRF_TOKEN = (document.querySelector('meta[name="cv-tailor-token"]') || {}).content || "";
+    function apiHeaders(includeJson = true) {
+      const h = {};
+      if (CSRF_TOKEN) h["X-CV-Tailor-Token"] = CSRF_TOKEN;
+      if (includeJson) h["Content-Type"] = "application/json";
+      return h;
+    }
+    function activeAgentName() {
+      const ag = STATE.agent || {};
+      return ag.name || "Agent";
+    }
+    function isClipboardAgent() {
+      return (STATE.agent || {}).mode === "clipboard";
+    }
+    let SORT = { key: "date", dir: "desc" };
+    let PAGE = 1;
+    let PAGE_SIZE = 10;
+    let FUNNEL_FILTER = null; // { key, label, statuses }
+    let COMPANY_WEB_EXPANDED = false;
+    let DIRECT_COMPANY_FILTER = "";
+    let CHARTS_VISIBLE = localStorage.getItem("cv_tailor_charts_visible") !== "false";
+    let MODAL_DOC = { raw: "", html: "", mode: "formatted" };
+    let ACTIVE_TAB = localStorage.getItem("pitwall_active_tab") === "scan" ? "scan" : "applications";
+    let SELECTED_SCAN_JOBS = new Set();
+    let SHOW_SKIPPED_SCAN = false;
+    let BLOCKER_NOTE_DRAFTS = {};
+
+    function isSafeHttpUrl(url) {
+      return typeof url === "string" && /^https?:\/\//i.test(url.trim());
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function shouldAutoSyncOnOpen() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("autosync") === "1") return true;
+      const em = STATE.email || {};
+      if (!em.enabled || !em.configured) return false;
+      if (!em.last_sync_at) return true;
+      const lastMs = Date.parse(em.last_sync_at);
+      if (Number.isNaN(lastMs)) return true;
+      return (Date.now() - lastMs) > 5 * 60 * 1000;
+    }
+
+    async function checkBackendVersion() {
+      const banner = document.getElementById("staleServerBanner");
+      try {
+        const res = await fetch("/api/version");
+        if (res.status === 404) {
+          if (banner) {
+            banner.style.display = "flex";
+            banner.innerHTML = `<div class="pitstop-banner-left"><span class="badge fit-mid">SERVER UPDATE READY</span><span>PitWall backend was updated — relaunch <code>pitwall</code> to auto-reload the server.</span></div>`;
+          }
+          showToast("PitWall backend was updated — relaunch pitwall to auto-reload the server.");
+          return false;
+        }
+        if (res.ok) {
+          const ver = await res.json();
+          if (ver.stale) {
+            if (banner) {
+              banner.style.display = "flex";
+              banner.innerHTML = `<div class="pitstop-banner-left"><span class="badge fit-mid">SERVER UPDATE READY</span><span>PitWall backend was updated — relaunch <code>pitwall</code> to auto-reload the server.</span></div>`;
+            }
+            showToast("PitWall backend was updated — relaunch pitwall to auto-reload the server.");
+            return false;
+          }
+          if (banner) {
+            banner.style.display = "none";
+            banner.innerHTML = "";
+          }
+        }
+      } catch (_err) {
+        // ignore transient network check failures
+      }
+      return true;
+    }
+
+    async function loadState() {
+      const res = await fetch("/api/applications");
+      STATE = await res.json();
+      populateFilterOptions();
+      renderHeader();
+      renderKpis();
+      renderAnalytics();
+      renderEmailQueue();
+      renderTable();
+      renderRaceControl();
+      applyActiveTab();
+      checkBackendVersion();
+
+      const wantsAutoSync = shouldAutoSyncOnOpen();
+      const params = new URLSearchParams(window.location.search);
+      const forcedAuto = params.get("autosync") === "1";
+      if (forcedAuto) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      if (wantsAutoSync) {
+        syncEmail(true, forcedAuto);
+      }
+    }
+
+    function populateFilterOptions() {
+      const stSel = document.getElementById("statusFilter");
+      const prevSt = stSel.value;
+      stSel.innerHTML = '<option value="">All Statuses</option>' +
+        STATE.statuses.map(s => `<option value="${s.key}">${escapeHtml(s.label)}</option>`).join("");
+      stSel.value = prevSt;
+
+      const months = [...new Set(STATE.applications.map(a => a.month).filter(Boolean))].sort().reverse();
+      const mSel = document.getElementById("monthFilter");
+      const prevM = mSel.value;
+      mSel.innerHTML = '<option value="">All Months</option>' + months.map(m => `<option value="${m}">${m}</option>`).join("");
+      mSel.value = prevM;
+
+      const plats = [...new Set(STATE.applications.map(a => a.platform_group || a.platform).filter(Boolean))].sort();
+      const pSel = document.getElementById("platformFilter");
+      const prevP = pSel.value;
+      pSel.innerHTML = '<option value="">All Platforms</option>' + plats.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+      pSel.value = prevP;
+    }
+
+    function renderHeader() {
+      const dot = document.getElementById("driveDot");
+      const lbl = document.getElementById("driveLabel");
+      if (!STATE.drive.enabled) {
+        dot.className = "dot";
+        lbl.textContent = "Drive Export Disabled";
+      } else if (STATE.drive.mounted) {
+        dot.className = "dot ok";
+        lbl.textContent = "Google Drive Connected";
+      } else {
+        dot.className = "dot warn";
+        lbl.textContent = "Google Drive Unmounted";
+      }
+
+      const eDot = document.getElementById("emailDot");
+      const eLbl = document.getElementById("emailLabel");
+      const ePill = document.getElementById("emailPill");
+      const eBtn = document.getElementById("syncEmailBtn");
+      const aBtn = document.getElementById("agentSettingsBtn");
+      if (aBtn) {
+        const ag = STATE.agent || {};
+        aBtn.textContent = `⚙ ${ag.name || "Agent"}`;
+        aBtn.title = `Active agent: ${ag.name || "Agent"} (${ag.preset || "auto"})`;
+      }
+      const em = STATE.email || {};
+      if (!em.enabled) {
+        eDot.className = "dot";
+        eLbl.textContent = "Email Disabled";
+        eBtn.disabled = true;
+      } else if (em.configured) {
+        eDot.className = "dot ok";
+        const pendingSuffix = em.pending_count > 0 ? ` (${em.pending_count} pending)` : "";
+        eLbl.textContent = `Email Read-Only${pendingSuffix}`;
+        ePill.title = `${em.email} [${em.mailbox}]` + (em.last_sync_at ? ` · Last sync: ${em.last_sync_at}` : " · Not synced yet");
+        eBtn.disabled = false;
+      } else {
+        eDot.className = "dot warn";
+        eLbl.textContent = "Email Not Setup";
+        ePill.title = "Run: .venv/bin/cv-tailor email-setup";
+        eBtn.disabled = false;
+      }
+    }
+
+    function renderEmailQueue() {
+      const panel = document.getElementById("emailPanel");
+      const container = document.getElementById("emailCards");
+      const badge = document.getElementById("emailPendingBadge");
+      const items = (STATE.email && STATE.email.pending_items) ? STATE.email.pending_items : [];
+      badge.textContent = String(items.length);
+      if (!items.length) {
+        panel.style.display = "none";
+        container.innerHTML = "";
+        return;
+      }
+      panel.style.display = "block";
+
+      const allApps = STATE.applications || [];
+      container.innerHTML = items.map(item => {
+        const isUntracked = item.kind === "untracked_application";
+        const tagClass = isUntracked ? "tag-untracked" : (item.ambiguous ? "tag-ambiguous" : "tag-update");
+        const tagLabel = isUntracked ? "New Untracked App" : (item.ambiguous ? "Ambiguous Match" : "Status Update");
+        const confPct = Math.round((item.confidence || 0) * 100);
+        const statusOpts = STATE.statuses.map(s =>
+          `<option value="${s.key}" ${s.key === item.suggested_status ? "selected" : ""}>${escapeHtml(s.label)}</option>`
+        ).join("");
+
+        let controlsHtml = "";
+        if (isUntracked) {
+          controlsHtml = `
+            <input type="text" id="eq-comp-${item.id}" value="${escapeHtml(item.suggested_company)}" placeholder="Company" style="min-width:150px" />
+            <input type="text" id="eq-role-${item.id}" value="${escapeHtml(item.suggested_role)}" placeholder="Role Title" style="min-width:190px" />
+            <input type="text" id="eq-plat-${item.id}" value="${escapeHtml(item.suggested_platform)}" placeholder="Platform" style="width:125px" />
+            <select id="eq-lang-${item.id}">
+              <option value="es" ${item.suggested_language === "es" ? "selected" : ""}>ES</option>
+              <option value="en" ${item.suggested_language === "en" ? "selected" : ""}>EN</option>
+            </select>
+            <select id="eq-status-${item.id}">${statusOpts}</select>
+            <button class="btn-ok" onclick="approveEmailItem('${item.id}', true)">Add to Dashboard</button>
+            <button class="ghost" onclick="dismissEmailItem('${item.id}')">Dismiss</button>
+          `;
+        } else {
+          const candIds = new Set((item.candidates || []).map(c => c.app_id));
+          const orderedApps = [
+            ...(item.candidates || []).map(c => ({ id: c.app_id, label: `${c.company} — ${c.role} (${c.current_status})` })),
+            ...allApps.filter(a => !candIds.has(a.id)).map(a => ({ id: a.id, label: `${a.company} — ${a.role} (${a.status})` })),
+          ];
+          const appOpts = orderedApps.map(a =>
+            `<option value="${escapeHtml(a.id)}" ${a.id === item.matched_app_id ? "selected" : ""}>${escapeHtml(a.label)}</option>`
+          ).join("");
+          controlsHtml = `
+            <select id="eq-app-${item.id}" style="max-width:360px">${appOpts}</select>
+            <span class="submeta">&rarr;</span>
+            <select id="eq-status-${item.id}">${statusOpts}</select>
+            <button class="btn-ok" onclick="approveEmailItem('${item.id}', false)">Approve Update</button>
+            <button class="ghost" onclick="dismissEmailItem('${item.id}')">Dismiss</button>
+          `;
+        }
+
+        const actionLinks = [];
+        if (isSafeHttpUrl(item.action_url)) {
+          actionLinks.push(
+            `<a class="action-btn" href="${escapeHtml(item.action_url)}" target="_blank" rel="noopener noreferrer">&#128279; ${escapeHtml(item.action_label || "Check Status on Portal")}</a>`
+          );
+        } else if (isSafeHttpUrl(item.matched_job_url)) {
+          actionLinks.push(
+            `<a class="action-btn" href="${escapeHtml(item.matched_job_url)}" target="_blank" rel="noopener noreferrer">&#128279; Open Job Posting</a>`
+          );
+        }
+        if (isSafeHttpUrl(item.gmail_url)) {
+          actionLinks.push(
+            `<a class="action-btn gmail" href="${escapeHtml(item.gmail_url)}" target="_blank" rel="noopener noreferrer">&#9993; Open in Gmail</a>`
+          );
+        }
+        const portalHint = item.suggested_status === "in_process" && ["Computrabajo", "Indeed", "OCCMundial"].includes(item.suggested_platform)
+          ? `<span class="submeta">Click the portal link to inspect the real status before approving</span>`
+          : "";
+        const actionLinksHtml = actionLinks.length || portalHint
+          ? `<div class="email-action-links">${actionLinks.join("")}${portalHint}</div>`
+          : "";
+
+        return `
+          <div class="email-card">
+            <div class="email-card-top">
+              <div>
+                <span class="badge ${tagClass}">${tagLabel}</span>
+                <span class="badge fit-high">${confPct}%</span>
+                <strong style="margin-left:6px">${escapeHtml(item.subject)}</strong>
+              </div>
+              <div class="email-card-meta">
+                ${escapeHtml(item.received_date)} &middot; ${escapeHtml(item.sender_name || item.sender_email)} &lt;${escapeHtml(item.sender_email)}&gt;
+              </div>
+            </div>
+            <div class="email-snippet">${escapeHtml(item.snippet)}</div>
+            ${actionLinksHtml}
+            <div class="email-controls">${controlsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderKpis() {
+      const s = STATE.summary;
+      const cards = [
+        ["Total", s.total ?? 0, "var(--ferrari)"],
+        ["Ready", s.ready ?? 0, "var(--williams)"],
+        ["Submitted", s.submitted ?? 0, "var(--redbull)"],
+        ["Interviews", s.interviews ?? 0, "var(--alpine)"],
+        ["Offers", s.offers ?? 0, "var(--rb-gold)"],
+        ["Response Rate", `${s.response_rate_pct ?? 0}%`, "var(--mercedes)"],
+        ["Avg Fit", s.avg_fit_pct != null ? `${s.avg_fit_pct}%` : "-", "var(--aston)"],
+        ["Follow-ups (>14d)", s.needs_followup ?? 0, "var(--mclaren)"],
+      ];
+      document.getElementById("kpis").innerHTML = cards.map(([label, val, teamColor]) => `
+        <div class="kpi" style="--team-color:${teamColor}">
+          <div class="kpi-label">${escapeHtml(label)}</div>
+          <div class="kpi-val">${escapeHtml(val)}</div>
+        </div>
+      `).join("");
+    }
+
+    function toggleCharts() {
+      CHARTS_VISIBLE = !CHARTS_VISIBLE;
+      localStorage.setItem("cv_tailor_charts_visible", CHARTS_VISIBLE ? "true" : "false");
+      renderAnalytics();
+    }
+
+    function applyFunnelFilter(key) {
+      const stages = (STATE.analytics && STATE.analytics.funnel) || [];
+      const stage = stages.find(s => s.key === key);
+      if (!stage || key === "all" || (FUNNEL_FILTER && FUNNEL_FILTER.key === key)) {
+        FUNNEL_FILTER = null;
+      } else {
+        FUNNEL_FILTER = stage;
+      }
+      document.getElementById("statusFilter").value = "";
+      PAGE = 1;
+      renderAnalytics();
+      renderTable();
+    }
+
+    function clearFunnelFilter() {
+      FUNNEL_FILTER = null;
+      PAGE = 1;
+      renderAnalytics();
+      renderTable();
+    }
+
+    function filterByPlatform(platform) {
+      DIRECT_COMPANY_FILTER = "";
+      const sel = document.getElementById("platformFilter");
+      const target = platform === "Other" ? "" : platform;
+      sel.value = (sel.value === target && target) ? "" : target;
+      if (platform === "Company Website" && sel.value === "Company Website") {
+        COMPANY_WEB_EXPANDED = true;
+      }
+      PAGE = 1;
+      renderAnalytics();
+      renderTable();
+    }
+
+    function toggleCompanyWebsiteList(ev) {
+      if (ev) ev.stopPropagation();
+      COMPANY_WEB_EXPANDED = !COMPANY_WEB_EXPANDED;
+      renderAnalytics();
+    }
+
+    function filterByDirectCompany(company) {
+      if (!company) return;
+      if (DIRECT_COMPANY_FILTER === company) {
+        DIRECT_COMPANY_FILTER = "";
+      } else {
+        DIRECT_COMPANY_FILTER = company;
+        document.getElementById("platformFilter").value = "Company Website";
+        COMPANY_WEB_EXPANDED = true;
+      }
+      PAGE = 1;
+      renderAnalytics();
+      renderTable();
+    }
+
+    function clearDirectCompanyFilter() {
+      DIRECT_COMPANY_FILTER = "";
+      document.getElementById("platformFilter").value = "";
+      PAGE = 1;
+      renderAnalytics();
+      renderTable();
+    }
+
+    function filterBySingleStatus(statusKey) {
+      FUNNEL_FILTER = null;
+      const sel = document.getElementById("statusFilter");
+      sel.value = sel.value === statusKey ? "" : statusKey;
+      PAGE = 1;
+      renderAnalytics();
+      renderTable();
+    }
+
+    function renderAnalytics() {
+      const grid = document.getElementById("analyticsGrid");
+      const toggleBtn = document.getElementById("toggleChartsBtn");
+      const clearBtn = document.getElementById("clearFunnelBtn");
+      const clearDirectBtn = document.getElementById("clearDirectBtn");
+      toggleBtn.textContent = CHARTS_VISIBLE ? "Hide Charts" : "Show Charts";
+      clearBtn.style.display = FUNNEL_FILTER ? "inline-block" : "none";
+      if (FUNNEL_FILTER) {
+        clearBtn.textContent = `Clear Filter: ${FUNNEL_FILTER.label}`;
+      }
+      clearDirectBtn.style.display = DIRECT_COMPANY_FILTER ? "inline-block" : "none";
+      if (DIRECT_COMPANY_FILTER) {
+        clearDirectBtn.textContent = `Clear Direct: ${DIRECT_COMPANY_FILTER}`;
+      }
+      if (!CHARTS_VISIBLE) {
+        grid.style.display = "none";
+        return;
+      }
+      grid.style.display = "grid";
+
+      const an = STATE.analytics || {};
+      const funnel = an.funnel || [];
+      const outcomes = an.outcomes || {};
+      const platforms = an.by_platform || [];
+      const dates = an.by_date || [];
+      const langs = an.by_language || { en: 0, es: 0 };
+      const fits = an.by_fit || { high: 0, mid: 0, low: 0, unscored: 0 };
+
+      const funnelColors = ["#e8002d", "#3671c6", "#27f4d2", "#ff8000", "#ff87bc", "#229971"];
+      const maxFunnel = funnel.length ? Math.max(1, funnel[0].count) : 1;
+      const funnelHtml = funnel.map((st, idx) => {
+        const w = Math.round((st.count / maxFunnel) * 100);
+        const isActive = FUNNEL_FILTER && FUNNEL_FILTER.key === st.key;
+        const barCol = funnelColors[idx % funnelColors.length];
+        return `
+          <div class="hbar-row ${isActive ? "active" : ""}" style="border-left:3px solid ${barCol};padding-left:6px" onclick="applyFunnelFilter('${escapeHtml(st.key)}')" title="Click to filter by ${escapeHtml(st.label)}">
+            <span class="hbar-label">${escapeHtml(st.label)}</span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:${w}%;background:${barCol}"></div></div>
+            <span class="hbar-val">${st.count} (${st.pct}%)</span>
+          </div>
+        `;
+      }).join("");
+
+      const outcomeItems = [
+        ["not_selected", "Not Selected", outcomes.not_selected ?? 0],
+        ["ghosted", "Ghosted", outcomes.ghosted ?? 0],
+        ["ready", "Ready", outcomes.ready ?? 0],
+        ["withdrawn", "Withdrawn", outcomes.withdrawn ?? 0],
+      ].filter(([, , c]) => c > 0);
+      const outcomesHtml = outcomeItems.length
+        ? `<div class="outcomes-row">${outcomeItems.map(([k, lbl, c]) =>
+            `<span class="outcome-pill" onclick="filterBySingleStatus('${k}')">${escapeHtml(lbl)}: <strong>${c}</strong></span>`
+          ).join("")}</div>`
+        : "";
+
+      const activePlat = document.getElementById("platformFilter").value;
+      const maxPlat = platforms.length ? Math.max(1, platforms[0].count) : 1;
+      const platTeamMap = {
+        "Indeed": "#27f4d2",           // Mercedes
+        "LinkedIn": "#3671c6",         // Red Bull
+        "Computrabajo": "#ff8000",     // McLaren
+        "Company Website": "#e8002d",  // Ferrari
+        "OCCMundial": "#64c4ff",       // Williams
+        "Portal del Empleo": "#229971",// Aston Martin
+        "Pandape": "#ff87bc",          // Alpine
+        "Glassdoor": "#52e252",        // Kick
+        "Wellfound": "#ffd700",        // Red Bull Gold
+        "Other": "#b6babd",            // Haas
+      };
+      const platFallback = ["#27f4d2", "#3671c6", "#ff8000", "#e8002d", "#64c4ff", "#229971", "#ff87bc", "#52e252"];
+      const platHtml = platforms.slice(0, 10).map((p, idx) => {
+        const w = Math.round((p.count / maxPlat) * 100);
+        const isAct = activePlat && activePlat === p.platform;
+        const barCol = platTeamMap[p.platform] || platFallback[idx % platFallback.length];
+        const hasSub = Boolean(p.is_group && p.companies && p.companies.length);
+        const toggleHtml = hasSub
+          ? `<button class="hbar-toggle" onclick="toggleCompanyWebsiteList(event)" title="Show companies applied via their website">${COMPANY_WEB_EXPANDED ? "&#9662;" : "&#9656;"}</button>`
+          : "";
+        const subListHtml = (hasSub && COMPANY_WEB_EXPANDED)
+          ? `<div class="company-sublist">${p.companies.map(c => {
+              const cAct = DIRECT_COMPANY_FILTER === c.company ? "active" : "";
+              const tip = c.platform ? `${c.company} (${c.platform})` : c.company;
+              return `<span class="company-chip ${cAct}" data-company="${escapeHtml(c.company)}" onclick="filterByDirectCompany(this.dataset.company)" title="${escapeHtml(tip)}">${escapeHtml(c.company)} (${c.count})</span>`;
+            }).join("")}</div>`
+          : "";
+        return `
+          <div class="hbar-row ${isAct ? "active" : ""}" style="border-left:3px solid ${barCol};padding-left:6px" data-platform="${escapeHtml(p.platform)}" onclick="filterByPlatform(this.dataset.platform)" title="Click to filter by ${escapeHtml(p.platform)}">
+            <span class="hbar-label-wrap">${toggleHtml}<span class="hbar-label">${escapeHtml(p.platform)}</span></span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:${w}%;background:${barCol}"></div></div>
+            <span class="hbar-val">${p.count} (${p.pct}%)</span>
+          </div>
+          ${subListHtml}
+        `;
+      }).join("") || '<span class="submeta">No applications yet</span>';
+
+      const maxDate = dates.length ? Math.max(1, ...dates.map(d => d.count)) : 1;
+      const vbarsHtml = dates.length
+        ? dates.map(d => {
+            const h = Math.max(6, Math.round((d.count / maxDate) * 82));
+            return `
+              <div class="vbar-col" title="${escapeHtml(d.label)}: ${d.count} application(s)">
+                <span class="vbar-num">${d.count}</span>
+                <div class="vbar-fill" style="height:${h}px"></div>
+                <span class="vbar-lbl">${escapeHtml(d.label)}</span>
+              </div>
+            `;
+          }).join("")
+        : '<span class="submeta">No dated applications yet</span>';
+
+      const totalLang = Math.max(1, (langs.en || 0) + (langs.es || 0));
+      const esPct = Math.round(((langs.es || 0) / totalLang) * 100);
+      const enPct = 100 - esPct;
+
+      const totalFit = Math.max(1, (fits.high || 0) + (fits.mid || 0) + (fits.low || 0) + (fits.unscored || 0));
+      const fHighPct = Math.round(((fits.high || 0) / totalFit) * 100);
+      const fMidPct = Math.round(((fits.mid || 0) / totalFit) * 100);
+      const fLowPct = Math.round(((fits.low || 0) / totalFit) * 100);
+
+      grid.innerHTML = `
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Application Funnel</h3>
+            <span class="submeta">Click stage to filter</span>
+          </div>
+          <div class="hbar-list">${funnelHtml}</div>
+          ${outcomesHtml}
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Where From (Platforms)</h3>
+            <span class="submeta">${platforms.length} source(s)</span>
+          </div>
+          <div class="hbar-list">${platHtml}</div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Activity &amp; Profile Mix</h3>
+            <span class="submeta">Recent cadence</span>
+          </div>
+          <div class="vbars">${vbarsHtml}</div>
+          <div class="split-row">
+            <div class="stacked-bar">
+              <div style="width:${esPct}%;background:#27f4d2" title="Spanish: ${langs.es || 0}"></div>
+              <div style="width:${enPct}%;background:#ff87bc" title="English: ${langs.en || 0}"></div>
+            </div>
+            <div class="split-legend">
+              <span><span style="color:#27f4d2">&#9632;</span> ES: <strong>${langs.es || 0}</strong></span>
+              <span><span style="color:#ff87bc">&#9632;</span> EN: <strong>${langs.en || 0}</strong></span>
+            </div>
+            <div class="stacked-bar">
+              <div style="width:${fHighPct}%;background:#229971" title="80%+ Fit"></div>
+              <div style="width:${fMidPct}%;background:#ff8000" title="70-79% Fit"></div>
+              <div style="width:${fLowPct}%;background:#e8002d" title="<70% Fit"></div>
+            </div>
+            <div class="split-legend">
+              <span><span style="color:#229971">&#9632;</span> 80%+: <strong>${fits.high || 0}</strong></span>
+              <span><span style="color:#ff8000">&#9632;</span> 70–79%: <strong>${fits.mid || 0}</strong></span>
+              <span><span style="color:#e8002d">&#9632;</span> &lt;70%: <strong>${fits.low || 0}</strong></span>
+              <span>Unscored: <strong>${fits.unscored || 0}</strong></span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function onFilterChange() {
+      DIRECT_COMPANY_FILTER = "";
+      PAGE = 1;
+      renderAnalytics();
+      renderTable();
+    }
+
+    function onPageSizeChange() {
+      PAGE_SIZE = parseInt(document.getElementById("pageSizeSelect").value || "10", 10);
+      PAGE = 1;
+      renderTable();
+    }
+
+    function goToPage(p) {
+      PAGE = Math.max(1, p);
+      renderTable();
+    }
+
+    function setSort(key) {
+      if (SORT.key === key) {
+        SORT.dir = SORT.dir === "desc" ? "asc" : "desc";
+      } else {
+        SORT = { key, dir: (key === "company" || key === "location") ? "asc" : "desc" };
+      }
+      PAGE = 1;
+      renderTable();
+    }
+
+    function renderPagination(totalRows, totalPages, startIdx, endIdx) {
+      const bar = document.getElementById("paginationBar");
+      if (!totalRows) {
+        bar.innerHTML = "<span>No matching applications</span><div></div>";
+        return;
+      }
+      const showing = `Showing <strong>${startIdx + 1}&ndash;${endIdx}</strong> of <strong>${totalRows}</strong> applications`;
+      if (PAGE_SIZE === 0 || totalPages <= 1) {
+        bar.innerHTML = `<span>${showing}</span><div class="page-controls"><span class="submeta">Page 1 of 1</span></div>`;
+        return;
+      }
+
+      const btns = [];
+      btns.push(`<button class="page-btn" ${PAGE <= 1 ? "disabled" : ""} onclick="goToPage(1)">&laquo; First</button>`);
+      btns.push(`<button class="page-btn" ${PAGE <= 1 ? "disabled" : ""} onclick="goToPage(${PAGE - 1})">&lsaquo; Prev</button>`);
+
+      const winStart = Math.max(1, PAGE - 2);
+      const winEnd = Math.min(totalPages, winStart + 4);
+      const adjStart = Math.max(1, winEnd - 4);
+      for (let p = adjStart; p <= winEnd; p++) {
+        btns.push(`<button class="page-btn ${p === PAGE ? "active" : ""}" onclick="goToPage(${p})">${p}</button>`);
+      }
+
+      btns.push(`<button class="page-btn" ${PAGE >= totalPages ? "disabled" : ""} onclick="goToPage(${PAGE + 1})">Next &rsaquo;</button>`);
+      btns.push(`<button class="page-btn" ${PAGE >= totalPages ? "disabled" : ""} onclick="goToPage(${totalPages})">Last &raquo;</button>`);
+
+      bar.innerHTML = `<span>${showing} (Page ${PAGE} of ${totalPages})</span><div class="page-controls">${btns.join("")}</div>`;
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const st = document.getElementById("statusFilter").value;
+      const month = document.getElementById("monthFilter").value;
+      const lang = document.getElementById("langFilter").value;
+      const plat = document.getElementById("platformFilter").value;
+      const minFit = parseInt(document.getElementById("minFitFilter").value || "0", 10);
+
+      let rows = STATE.applications.filter(a => {
+        if (FUNNEL_FILTER && FUNNEL_FILTER.statuses && FUNNEL_FILTER.statuses.length) {
+          if (!FUNNEL_FILTER.statuses.includes(a.status)) return false;
+        }
+        if (st && a.status !== st) return false;
+        if (month && a.month !== month) return false;
+        if (lang && a.language !== lang) return false;
+        if (plat && (a.platform_group || a.platform || "Other") !== plat) return false;
+        if (DIRECT_COMPANY_FILTER && (a.platform_group !== "Company Website" || a.company !== DIRECT_COMPANY_FILTER)) return false;
+        if (minFit > 0 && (a.fit_pct == null || a.fit_pct < minFit)) return false;
+        if (q) {
+          const hay = `${a.company} ${a.role} ${a.notes} ${a.platform} ${a.location}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      rows.sort((a, b) => {
+        const av = a[SORT.key] ?? "";
+        const bv = b[SORT.key] ?? "";
+        const cmp = typeof av === "number" && typeof bv === "number"
+          ? av - bv
+          : String(av).localeCompare(String(bv));
+        return SORT.dir === "asc" ? cmp : -cmp;
+      });
+
+      const totalRows = rows.length;
+      const totalPages = PAGE_SIZE > 0 ? Math.max(1, Math.ceil(totalRows / PAGE_SIZE)) : 1;
+      if (PAGE > totalPages) PAGE = totalPages;
+      const startIdx = PAGE_SIZE > 0 ? (PAGE - 1) * PAGE_SIZE : 0;
+      const endIdx = PAGE_SIZE > 0 ? Math.min(totalRows, startIdx + PAGE_SIZE) : totalRows;
+      const pageRows = rows.slice(startIdx, endIdx);
+
+      renderPagination(totalRows, totalPages, startIdx, endIdx);
+
+      const body = document.getElementById("rowsBody");
+      body.innerHTML = pageRows.map(a => {
+        const fitClass = a.fit_pct == null ? "" : (a.fit_pct >= 80 ? "fit-high" : (a.fit_pct >= 70 ? "fit-mid" : "fit-low"));
+        const fitHtml = a.fit_pct != null
+          ? `<span class="badge ${fitClass}">${a.fit_pct}%</span><div class="submeta">${escapeHtml(a.fit_label)}</div>`
+          : `<span class="submeta">${escapeHtml(a.fit_label || "-")}</span>`;
+
+        const statusOpts = STATE.statuses.map(s =>
+          `<option value="${s.key}" ${s.key === a.status ? "selected" : ""}>${escapeHtml(s.label)}</option>`
+        ).join("");
+
+        const followupHtml = a.needs_followup ? `<span class="followup">${a.days_since}d sent</span>` : "";
+
+        const docs = [];
+        if (a.cv_pdf) docs.push(`<a class="chip" href="/files/${encodeURI(a.cv_pdf)}" target="_blank">${escapeHtml(a.doc_label)} PDF</a>`);
+        if (a.cl_pdf) docs.push(`<a class="chip" href="/files/${encodeURI(a.cl_pdf)}" target="_blank">CL PDF</a>`);
+        if (a.report_md) docs.push(`<button class="ghost" onclick="openDoc('${escapeHtml(a.id)}', 'report')">Report</button>`);
+        if (a.has_jd) docs.push(`<button class="ghost" onclick="openDoc('${escapeHtml(a.id)}', 'jd')">JD</button>`);
+        if (a.job_url) docs.push(`<a class="chip" href="${escapeHtml(a.job_url)}" target="_blank" rel="noopener">Job Post</a>`);
+        docs.push(`<button class="ghost" title="Copy Drive path" onclick="copyText('${escapeHtml(a.drive_dir)}')">Copy Path</button>`);
+
+        return `
+          <tr>
+            <td>
+              <div><strong>${escapeHtml(a.month)}</strong></div>
+              <div class="submeta">${escapeHtml(a.applied_date ? "Sent " + a.applied_date : a.date)}</div>
+            </td>
+            <td>
+              <div class="company">${escapeHtml(a.company)} ${followupHtml}</div>
+              <div class="role">${escapeHtml(a.role)}</div>
+            </td>
+            <td>${a.location ? `<div>${escapeHtml(a.location)}</div>` : '<span class="submeta">-</span>'}</td>
+            <td><span class="pill">${escapeHtml(a.language.toUpperCase())}</span></td>
+            <td>
+              <select class="status-select status-${escapeHtml(a.status)}" onchange="patchApp('${escapeHtml(a.id)}', { status: this.value })">
+                ${statusOpts}
+              </select>
+            </td>
+            <td>${fitHtml}</td>
+            <td>
+              <div>${escapeHtml(a.platform || "-")}</div>
+              <div class="submeta">${escapeHtml(a.work_mode || "")}</div>
+            </td>
+            <td><div class="links">${docs.join("")}</div></td>
+            <td>
+              <input class="notes-input" type="text" value="${escapeHtml(a.notes)}" placeholder="Add notes..."
+                onchange="patchApp('${escapeHtml(a.id)}', { notes: this.value })" />
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function patchApp(appId, body) {
+      const res = await fetch(`/api/applications/${encodeURIComponent(appId)}`, {
+        method: "PATCH",
+        headers: apiHeaders(true),
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("Error: " + (data.error || "Update failed"));
+        return;
+      }
+      STATE = data;
+      renderHeader();
+      renderKpis();
+      renderAnalytics();
+      renderEmailQueue();
+      renderTable();
+      showToast("Saved & synced tracker" + (data.drive_synced ? " + Drive" : ""));
+    }
+
+    async function syncEmail(silent = false, notifyOnAuto = false) {
+      const btn = document.getElementById("syncEmailBtn");
+      btn.disabled = true;
+      btn.textContent = silent ? "Auto-syncing..." : "Syncing Email...";
+      try {
+        const res = await fetch("/api/email/sync", {
+          method: "POST",
+          headers: apiHeaders(true),
+          body: JSON.stringify({}),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (!silent) showToast(data.error || "Email sync failed");
+          return;
+        }
+        if (data.state) {
+          STATE = data.state;
+          populateFilterOptions();
+          renderHeader();
+          renderKpis();
+          renderAnalytics();
+          renderEmailQueue();
+          renderTable();
+        }
+        const rep = data.report || {};
+        const hasChanges = (rep.auto_applied && rep.auto_applied.length) || (rep.queued && rep.queued.length);
+        if (!silent || notifyOnAuto || hasChanges) {
+          showToast(data.message || "Email synced");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sync Email";
+      }
+    }
+
+    async function approveEmailItem(itemId, isUntracked) {
+      const payload = { status: document.getElementById(`eq-status-${itemId}`).value };
+      if (isUntracked) {
+        payload.company = document.getElementById(`eq-comp-${itemId}`).value;
+        payload.role = document.getElementById(`eq-role-${itemId}`).value;
+        payload.platform = document.getElementById(`eq-plat-${itemId}`).value;
+        payload.language = document.getElementById(`eq-lang-${itemId}`).value;
+      } else {
+        payload.app_id = document.getElementById(`eq-app-${itemId}`).value;
+      }
+      const res = await fetch(`/api/email/queue/${encodeURIComponent(itemId)}/approve`, {
+        method: "POST",
+        headers: apiHeaders(true),
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("Error: " + (data.error || "Unable to approve"));
+        return;
+      }
+      if (data.state) {
+        STATE = data.state;
+        populateFilterOptions();
+        renderHeader();
+        renderKpis();
+        renderAnalytics();
+        renderEmailQueue();
+        renderTable();
+      }
+      showToast(data.message || "Approved");
+    }
+
+    async function dismissEmailItem(itemId) {
+      const res = await fetch(`/api/email/queue/${encodeURIComponent(itemId)}/dismiss`, {
+        method: "POST",
+        headers: apiHeaders(false),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("Error: " + (data.error || "Unable to dismiss"));
+        return;
+      }
+      if (data.state) {
+        STATE = data.state;
+        renderHeader();
+        renderKpis();
+        renderAnalytics();
+        renderEmailQueue();
+        renderTable();
+      }
+      showToast(data.message || "Dismissed");
+    }
+
+    function renderModalContent() {
+      const bodyEl = document.getElementById("modalBody");
+      const modeBtn = document.getElementById("modalModeBtn");
+      if (MODAL_DOC.mode === "raw") {
+        bodyEl.className = "modal-body md-raw";
+        bodyEl.textContent = MODAL_DOC.raw;
+        modeBtn.textContent = "View Formatted";
+      } else {
+        bodyEl.className = "modal-body md-rendered";
+        bodyEl.innerHTML = MODAL_DOC.html;
+        modeBtn.textContent = "View Raw";
+      }
+    }
+
+    function toggleModalMode() {
+      MODAL_DOC.mode = MODAL_DOC.mode === "formatted" ? "raw" : "formatted";
+      renderModalContent();
+    }
+
+    async function openDoc(appId, kind) {
+      const res = await fetch(`/api/applications/${encodeURIComponent(appId)}/doc/${kind}`);
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("Error: " + (data.error || "Unable to load document"));
+        return;
+      }
+      document.getElementById("modalTitle").textContent = data.title;
+      MODAL_DOC = {
+        raw: data.content || "",
+        html: data.html || `<pre>${escapeHtml(data.content || "")}</pre>`,
+        mode: "formatted",
+      };
+      renderModalContent();
+      document.getElementById("docModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("docModal").style.display = "none";
+    }
+
+    async function syncDrive() {
+      const btn = document.getElementById("syncDriveBtn");
+      btn.disabled = true;
+      btn.textContent = "Syncing...";
+      try {
+        const res = await fetch("/api/sync-drive", {
+          method: "POST",
+          headers: apiHeaders(false),
+        });
+        const data = await res.json();
+        if (data.state) {
+          STATE = data.state;
+          renderHeader();
+          renderKpis();
+          renderTable();
+        }
+        showToast(data.message || `Synced ${data.copied_files ?? 0} file(s)`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sync to Drive";
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text).then(() => showToast("Copied: " + text));
+    }
+
+    function renderScanPlatforms() {
+      const grid = document.getElementById("scanPlatformsGrid");
+      const platforms = STATE.job_hunt_platforms || [];
+      if (!grid || grid.dataset.rendered === "1") return;
+      grid.innerHTML = platforms.map(p => `
+        <label class="scan-plat-card" style="--team-color:${escapeHtml(p.team_color || "#27f4d2")}">
+          <input type="checkbox" name="scanPlatform" value="${escapeHtml(p.id)}" ${p.default_checked ? "checked" : ""} />
+          <div>
+            <div class="scan-plat-name">${escapeHtml(p.name)}</div>
+            <div class="scan-plat-domain">${escapeHtml(p.domain || "")}</div>
+          </div>
+        </label>
+      `).join("");
+      grid.dataset.rendered = "1";
+    }
+
+    function openScanModal() {
+      renderScanPlatforms();
+      renderCustomTitlesChips();
+      const agName = activeAgentName();
+      const btn = document.getElementById("launchScanBtn");
+      const sub = document.getElementById("scanModalSubtitle");
+      const hint = document.getElementById("scanLaunchHint");
+      if (btn) btn.textContent = isClipboardAgent() ? "Copy Scan Prompt" : `Launch ${agName} Scan`;
+      if (sub) sub.textContent = `Select job boards for ${agName} to scan (skips roles already in index.csv)`;
+      if (hint) hint.textContent = isClipboardAgent()
+        ? "Copy Prompt mode: copies the structured scan prompt to your clipboard"
+        : `Opens an interactive ${agName} terminal in the project workspace`;
+      document.getElementById("scanModal").style.display = "flex";
+    }
+
+    function toggleCustomAgentFields() {
+      const sel = document.getElementById("agentPresetSelect");
+      const box = document.getElementById("customAgentFields");
+      if (box) box.style.display = sel && sel.value === "custom" ? "block" : "none";
+    }
+
+    function openAgentModal() {
+      const ag = STATE.agent || {};
+      document.getElementById("agentPresetSelect").value = ag.configured_preset || ag.preset || "auto";
+      document.getElementById("agentBrowserSelect").value = ag.browser_tool || "auto";
+      document.getElementById("agentTerminalInput").value = ag.terminal || "auto";
+      document.getElementById("agentCustomName").value = ag.configured_preset === "custom" ? (ag.name || "") : "";
+      document.getElementById("agentCustomCmd").value = (ag.configured_preset === "custom" && Array.isArray(ag.command)) ? ag.command.join(" ") : "";
+      document.getElementById("agentCustomResume").value = (ag.configured_preset === "custom" && Array.isArray(ag.resume_command)) ? ag.resume_command.join(" ") : "";
+      document.getElementById("agentCustomContinue").value = (ag.configured_preset === "custom" && Array.isArray(ag.continue_command)) ? ag.continue_command.join(" ") : "";
+      toggleCustomAgentFields();
+      const detected = (ag.detected_agents || []).filter(d => d.installed).map(d => d.name).join(", ") || "None detected on PATH";
+      document.getElementById("agentDetectedStatus").textContent = `Detected CLIs: ${detected}`;
+      document.getElementById("agentModal").style.display = "flex";
+    }
+
+    function closeAgentModal() {
+      document.getElementById("agentModal").style.display = "none";
+    }
+
+    async function saveAgentSettings() {
+      const preset = document.getElementById("agentPresetSelect").value;
+      const payload = {
+        preset,
+        browser_tool: document.getElementById("agentBrowserSelect").value,
+        terminal: document.getElementById("agentTerminalInput").value.trim() || "auto",
+      };
+      if (preset === "custom") {
+        payload.name = document.getElementById("agentCustomName").value.trim();
+        payload.command = document.getElementById("agentCustomCmd").value.trim();
+        payload.resume_command = document.getElementById("agentCustomResume").value.trim();
+        payload.continue_command = document.getElementById("agentCustomContinue").value.trim();
+      }
+      const res = await fetch("/api/agent/config", {
+        method: "POST",
+        headers: apiHeaders(true),
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("Error: " + (data.error || "Could not save agent config"));
+        return;
+      }
+      if (data.state) {
+        STATE = data.state;
+        renderHeader();
+        renderRaceControl();
+      }
+      closeAgentModal();
+      showToast(data.message || "Agent settings saved");
+    }
+
+    function closeScanModal() {
+      document.getElementById("scanModal").style.display = "none";
+    }
+
+    function setAllScanPlatforms(checked) {
+      document.querySelectorAll('input[name="scanPlatform"]').forEach(cb => {
+        cb.checked = checked;
+      });
+    }
+
+    function collectScanPayload() {
+      const platforms = [...document.querySelectorAll('input[name="scanPlatform"]:checked')].map(cb => cb.value);
+      const scan = STATE.scan || {};
+      return {
+        platforms,
+        custom_urls: document.getElementById("scanCustomUrls").value,
+        role_focus: document.getElementById("scanRoleFocus").value,
+        recency: document.getElementById("scanRecency").value,
+        mode: document.getElementById("scanMode").value,
+        extra_notes: document.getElementById("scanExtraNotes").value,
+        custom_titles: scan.custom_titles || [],
+      };
+    }
+
+    async function copyScanPrompt() {
+      const res = await fetch("/api/job-hunt/prompt", {
+        method: "POST",
+        headers: apiHeaders(true),
+        body: JSON.stringify(collectScanPayload()),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("Error: " + (data.error || "Unable to build prompt"));
+        return;
+      }
+      await navigator.clipboard?.writeText(data.prompt);
+      showToast("Scan prompt copied to clipboard!");
+    }
+
+    async function launchScan() {
+      const btn = document.getElementById("launchScanBtn");
+      btn.disabled = true;
+      btn.textContent = "Launching...";
+      try {
+        const res = await fetch("/api/job-hunt/launch", {
+          method: "POST",
+          headers: apiHeaders(true),
+          body: JSON.stringify(collectScanPayload()),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (data.prompt && navigator.clipboard) {
+            await navigator.clipboard.writeText(data.prompt).catch(() => {});
+            showToast((data.error || "Launch failed") + " — prompt copied instead");
+          } else {
+            showToast("Error: " + (data.error || "Launch failed"));
+          }
+          return;
+        }
+        if (data.mode === "clipboard" && data.prompt && navigator.clipboard) {
+          await navigator.clipboard.writeText(data.prompt).catch(() => {});
+        }
+        if (data.scan) {
+          STATE.scan = data.scan;
+          renderRaceControl();
+        }
+        closeScanModal();
+        switchTab("scan");
+        showToast(data.message || `${activeAgentName()} job scan launched!`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = isClipboardAgent() ? "Copy Scan Prompt" : `Launch ${activeAgentName()} Scan`;
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       Race Control: Scan Results, Near-Misses, Custom Titles & Pit Stops
+    ------------------------------------------------------------------- */
+
+    function switchTab(tab) {
+      ACTIVE_TAB = tab === "scan" ? "scan" : "applications";
+      localStorage.setItem("pitwall_active_tab", ACTIVE_TAB);
+      applyActiveTab();
+      if (ACTIVE_TAB === "scan") {
+        refreshScanState(false);
+      }
+    }
+
+    function applyActiveTab() {
+      const appView = document.getElementById("viewApplications");
+      const scanView = document.getElementById("viewScan");
+      const tabAppBtn = document.getElementById("tabApplications");
+      const tabScanBtn = document.getElementById("tabScan");
+      if (!appView || !scanView) return;
+      const isScan = ACTIVE_TAB === "scan";
+      appView.style.display = isScan ? "none" : "block";
+      scanView.style.display = isScan ? "block" : "none";
+      tabAppBtn.classList.toggle("active", !isScan);
+      tabScanBtn.classList.toggle("active", isScan);
+    }
+
+    function platformTeamColor(platform) {
+      const map = {
+        "Indeed": "#27f4d2",
+        "LinkedIn": "#3671c6",
+        "Computrabajo": "#ff8000",
+        "OCCMundial": "#64c4ff",
+        "Portal del Empleo": "#229971",
+        "Pandape": "#ff87bc",
+        "Glassdoor": "#52e252",
+        "Wellfound": "#ffd700",
+      };
+      return map[platform] || "#e8002d";
+    }
+
+    function getScanState() {
+      return STATE.scan || { active_scan: { status: "idle" }, custom_titles: [], jobs: [], blockers: [], counts: {} };
+    }
+
+    function renderPitStopBanner() {
+      const banner = document.getElementById("pitStopBanner");
+      if (!banner) return;
+      const scan = getScanState();
+      const waiting = (scan.blockers || []).filter(b => b.status === "waiting");
+      if (!waiting.length) {
+        banner.style.display = "none";
+        banner.innerHTML = "";
+        return;
+      }
+      const first = waiting[0];
+      const who = [first.company, first.role].filter(Boolean).join(" — ") || first.platform || "Portal";
+      const openBtn = isSafeHttpUrl(first.url)
+        ? `<a class="action-btn" href="${escapeHtml(first.url)}" target="_blank" rel="noopener noreferrer">&#127760; Open Site</a>`
+        : "";
+      const quickCont = waiting.length === 1
+        ? `<button class="btn-ok" style="padding:5px 11px;font-size:12px" onclick="continueBlocker('${escapeHtml(first.id)}')">&#9654; Continue</button>`
+        : "";
+
+      banner.style.display = "flex";
+      banner.innerHTML = `
+        <div class="pitstop-banner-left">
+          <span class="badge tag-ambiguous" style="background:#e8002d;color:#fff">PIT STOP REQUIRED (${waiting.length})</span>
+          <strong>${escapeHtml(first.title)}</strong>
+          <span style="font-size:12.5px;color:#ffd5dc">${escapeHtml(who)}</span>
+        </div>
+        <div class="pitstop-banner-actions">
+          ${openBtn}
+          ${quickCont}
+          <button class="ghost" onclick="switchTab('scan')">Review in Race Control</button>
+        </div>
+      `;
+    }
+
+    function renderCustomTitlesChips() {
+      const scan = getScanState();
+      const titles = scan.custom_titles || [];
+      const chipsHtml = titles.length
+        ? titles.map(t => `
+            <span class="title-chip">
+              <span>${escapeHtml(t)}</span>
+              <button type="button" title="Remove title" data-title="${escapeHtml(t)}" onclick="removeCustomTitle(this.dataset.title)">&times;</button>
+            </span>
+          `).join("")
+        : '<span class="submeta">No custom titles added yet — add titles here or click "+ Add Title" on any job card below.</span>';
+
+      const mainEl = document.getElementById("scanCustomTitlesChips");
+      const modalEl = document.getElementById("modalCustomTitlesChips");
+      if (mainEl) mainEl.innerHTML = chipsHtml;
+      if (modalEl) modalEl.innerHTML = chipsHtml;
+    }
+
+    function renderRaceControl() {
+      const scan = getScanState();
+      const active = scan.active_scan || { status: "idle" };
+      const counts = scan.counts || {};
+      const jobs = scan.jobs || [];
+      const blockers = scan.blockers || [];
+
+      // Prune stale selections
+      const validIds = new Set(jobs.map(j => j.id));
+      for (const sid of [...SELECTED_SCAN_JOBS]) {
+        if (!validIds.has(sid)) SELECTED_SCAN_JOBS.delete(sid);
+      }
+
+      // Tab count badges
+      const mBadge = document.getElementById("tabMatchBadge");
+      const nBadge = document.getElementById("tabNearBadge");
+      const bBadge = document.getElementById("tabBlockerBadge");
+      if (mBadge) mBadge.textContent = String(counts.matches_pending ?? 0);
+      if (nBadge) nBadge.textContent = String(counts.near_misses_pending ?? 0);
+      if (bBadge) {
+        const w = counts.waiting_blockers ?? 0;
+        bBadge.textContent = `${w} Pit Stop`;
+        bBadge.style.display = w > 0 ? "inline-block" : "none";
+        bBadge.classList.toggle("pulse-alert", w > 0);
+      }
+
+      renderPitStopBanner();
+      renderCustomTitlesChips();
+
+      // Header
+      const rcHead = document.getElementById("rcHeader");
+      if (rcHead) {
+        const statusLabels = {
+          idle: "Idle",
+          scanning: "Scanning Platforms…",
+          ready: "Ready for Review",
+          applying: "Applying…",
+          blocked: "Pit Stop Required",
+          completed: "Completed",
+        };
+        const stKey = active.status || "idle";
+        const platsTxt = (active.platforms && active.platforms.length) ? active.platforms.join(", ") : "None yet";
+        const summaryTxt = active.summary_note ? ` · ${active.summary_note}` : "";
+        const sessionBadge = active.session_title
+          ? `<span class="state-pill" title="${escapeHtml(active.session_id ? 'Session ID: ' + active.session_id : 'Active scan session')}">${escapeHtml(active.session_title)}</span>`
+          : "";
+        rcHead.innerHTML = `
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <strong style="font-size:16px">PitWall Race Control</strong>
+              <span class="rc-status-pill rc-status-${escapeHtml(stKey)}">${escapeHtml(statusLabels[stKey] || stKey)}</span>
+              ${sessionBadge}
+            </div>
+            <div class="submeta" style="margin-top:4px;font-size:12px">
+              Platforms: ${escapeHtml(platsTxt)}${escapeHtml(summaryTxt)}
+              ${active.updated_at ? ` · Updated ${escapeHtml(active.updated_at)}` : ""}
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <button type="button" class="btn-ferrari" onclick="openScanModal()">&#127937; New Scan</button>
+            <button type="button" class="ghost" onclick="refreshScanState(true)">&#8635; Refresh</button>
+            <button type="button" class="ghost" onclick="clearScanResults('finished')">Clear Finished</button>
+            <button type="button" class="ghost" onclick="clearScanResults('all')">Clear All</button>
+          </div>
+        `;
+      }
+
+      // Snapshot drafts & focus inside blocker notes before re-rendering
+      const activeEl = document.activeElement;
+      const focusedId = activeEl && activeEl.id && activeEl.id.startsWith("blk-note-") ? activeEl.id : null;
+      const selStart = focusedId ? activeEl.selectionStart : null;
+      const selEnd = focusedId ? activeEl.selectionEnd : null;
+      document.querySelectorAll('[id^="blk-note-"]').forEach(inp => {
+        BLOCKER_NOTE_DRAFTS[inp.id] = inp.value;
+      });
+
+      // Blockers panel
+      const blkPanel = document.getElementById("scanBlockersPanel");
+      const activeBlockers = blockers.filter(b => b.status !== "resolved");
+      if (blkPanel) {
+        if (!activeBlockers.length) {
+          blkPanel.style.display = "none";
+          blkPanel.innerHTML = "";
+        } else {
+          const kindLabels = {
+            login: "Sign In Required",
+            questionnaire: "Questionnaire / Form Input",
+            captcha: "Verification / CAPTCHA",
+            manual_input: "Manual Input Needed",
+          };
+          blkPanel.style.display = "block";
+          blkPanel.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <strong style="font-size:14.5px;color:#ff8599">&#9888; Pit Stop Alerts (${activeBlockers.length})</strong>
+              <span class="submeta">Sign in or answer below, then click Continue so ${escapeHtml(activeAgentName())} resumes.</span>
+            </div>
+            <div class="blocker-cards">
+              ${activeBlockers.map(blk => {
+                const draftKey = `blk-note-${blk.id}`;
+                const draftVal = Object.prototype.hasOwnProperty.call(BLOCKER_NOTE_DRAFTS, draftKey)
+                  ? BLOCKER_NOTE_DRAFTS[draftKey]
+                  : (blk.user_note || "");
+                const who = [blk.company, blk.role].filter(Boolean).join(" — ");
+                const openUrlBtn = isSafeHttpUrl(blk.url)
+                  ? `<a class="action-btn" href="${escapeHtml(blk.url)}" target="_blank" rel="noopener noreferrer">&#127760; Open Site</a>`
+                  : "";
+                return `
+                  <div class="blocker-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                      <div>
+                        <span class="badge tag-ambiguous">${escapeHtml(kindLabels[blk.kind] || blk.kind)}</span>
+                        <span class="state-pill ${blk.status === "waiting" ? "state-needs_action" : "state-applying"}" style="margin-left:4px">${escapeHtml(blk.status)}</span>
+                        <strong style="margin-left:6px">${escapeHtml(blk.title)}</strong>
+                      </div>
+                      <span class="submeta">${escapeHtml(who)}${blk.platform ? ` · ${escapeHtml(blk.platform)}` : ""}</span>
+                    </div>
+                    ${blk.message ? `<div class="blocker-msg">${escapeHtml(blk.message)}</div>` : ""}
+                    <div class="blocker-actions">
+                      ${openUrlBtn}
+                      <input id="${escapeHtml(draftKey)}" type="text" value="${escapeHtml(draftVal)}"
+                        placeholder="Optional answers or note for ${escapeHtml(activeAgentName())}..."
+                        style="flex:1 1 240px;font-size:12.5px;padding:6px 9px"
+                        oninput="BLOCKER_NOTE_DRAFTS[this.id] = this.value" />
+                      <button type="button" class="btn-ok" onclick="continueBlocker('${escapeHtml(blk.id)}')">&#9654; Continue</button>
+                      <button type="button" class="ghost" onclick="resolveBlocker('${escapeHtml(blk.id)}', true)">&#10003; Mark Done</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+          if (focusedId) {
+            const restored = document.getElementById(focusedId);
+            if (restored) {
+              restored.focus();
+              if (selStart !== null && selEnd !== null) {
+                restored.setSelectionRange(selStart, selEnd);
+              }
+            }
+          }
+        }
+      }
+
+      // Bulk apply bar
+      const bulkBar = document.getElementById("scanBulkBar");
+      const matchesPendingCnt = counts.matches_pending ?? 0;
+      const selectedCnt = SELECTED_SCAN_JOBS.size;
+      if (bulkBar) {
+        bulkBar.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <button type="button" class="btn-ferrari" ${matchesPendingCnt === 0 ? "disabled" : ""} onclick="applyScanJobs('all_matches')">
+              &#128640; Apply to All Strong Matches (${matchesPendingCnt})
+            </button>
+            <button type="button" class="btn-ok" ${selectedCnt === 0 ? "disabled" : ""} onclick="applyScanJobs('selected')">
+              Apply Selected (${selectedCnt})
+            </button>
+            <button type="button" class="ghost" ${selectedCnt === 0 && matchesPendingCnt === 0 ? "disabled" : ""} onclick="copyApplyPrompt()">
+              Copy Apply Prompt
+            </button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <button type="button" class="ghost" onclick="selectScanBucket('match')">Select All Matches</button>
+            <button type="button" class="ghost" onclick="selectScanBucket('near_miss')">Select Near-Misses</button>
+            <button type="button" class="ghost" onclick="clearScanSelection()">Clear Selection</button>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer">
+              <input type="checkbox" ${SHOW_SKIPPED_SCAN ? "checked" : ""} onchange="toggleShowSkippedScan(this.checked)" />
+              Show Skipped (${counts.skipped ?? 0})
+            </label>
+          </div>
+        `;
+      }
+
+      // Job lists
+      const container = document.getElementById("scanResultsContainer");
+      if (!container) return;
+      const visibleJobs = SHOW_SKIPPED_SCAN ? jobs : jobs.filter(j => j.state !== "skipped");
+      if (!visibleJobs.length) {
+        container.innerHTML = `
+          <div class="rc-empty">
+            <h3 style="margin:0 0 6px;color:var(--text)">No Scanned Jobs in Race Control Yet</h3>
+            <p style="margin:0 0 14px">Launch a scan to populate Strong Matches and Notable Near-Misses here with Apply, Skip, and Custom Title actions.</p>
+            <button type="button" class="btn-ferrari" onclick="openScanModal()">&#127937; Launch Platform Scan</button>
+          </div>
+        `;
+        return;
+      }
+
+      const matches = visibleJobs.filter(j => j.bucket === "match");
+      const nearMisses = visibleJobs.filter(j => j.bucket === "near_miss");
+      const savedTitleKeys = new Set((scan.custom_titles || []).map(t => t.toLowerCase()));
+
+      const renderJobCard = (job, isNearMiss) => {
+        const fitCls = job.fit_pct == null ? "" : (job.fit_pct >= 80 ? "fit-high" : (job.fit_pct >= 70 ? "fit-mid" : "fit-low"));
+        const fitBadge = job.fit_pct != null ? `<span class="badge ${fitCls}">${job.fit_pct}% Fit</span>` : "";
+        const isChecked = SELECTED_SCAN_JOBS.has(job.id);
+        const canSelect = job.state !== "applied";
+        const isSavedTitle = savedTitleKeys.has((job.role || "").trim().toLowerCase());
+        const applyLabel = isNearMiss ? "Apply Anyway" : "Apply";
+        const teamCol = isNearMiss ? "#ff8000" : platformTeamColor(job.platform);
+        const applyTypeLbl = job.apply_type === "in_site" ? "In-Site Apply" : (job.apply_type === "external" ? "External Portal" : "");
+
+        const metaChips = [
+          job.platform ? `<strong>${escapeHtml(job.platform)}</strong>` : "",
+          job.location ? escapeHtml(job.location) : "",
+          job.work_mode ? escapeHtml(job.work_mode) : "",
+          job.salary ? escapeHtml(job.salary) : "",
+          job.language ? job.language.toUpperCase() : "",
+          applyTypeLbl,
+        ].filter(Boolean).join(" &middot; ");
+
+        const postBtn = isSafeHttpUrl(job.url)
+          ? `<a class="action-btn" href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer">Open Posting</a>`
+          : "";
+        const titleBtn = isSavedTitle
+          ? `<span class="state-pill" style="color:#27f4d2;border-color:rgba(39,244,210,0.4)">&#10003; In Search Titles</span>`
+          : `<button type="button" class="ghost" data-role="${escapeHtml(job.role)}" onclick="addCustomTitle(this.dataset.role)">+ Add Title</button>`;
+        const skipBtn = job.state === "skipped"
+          ? `<button type="button" class="ghost" onclick="setScanJobState('${escapeHtml(job.id)}', 'pending')">Restore</button>`
+          : (job.state !== "applied"
+              ? `<button type="button" class="ghost" onclick="setScanJobState('${escapeHtml(job.id)}', 'skipped')">Skip</button>`
+              : "");
+
+        return `
+          <div class="scan-job-card ${job.state === "skipped" ? "is-skipped" : ""}" style="--team-color:${escapeHtml(teamCol)}">
+            <div class="scan-job-top">
+              <div class="scan-job-left">
+                <input type="checkbox" ${isChecked ? "checked" : ""} ${!canSelect ? "disabled" : ""}
+                  onchange="toggleScanJobSelect('${escapeHtml(job.id)}', this.checked)" />
+                <div>
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px">
+                    <span class="company">${escapeHtml(job.company)}</span>
+                    <span style="color:var(--muted)">&mdash;</span>
+                    <span class="role" style="font-weight:700;color:#fff">${escapeHtml(job.role)}</span>
+                    ${fitBadge}
+                    <span class="state-pill state-${escapeHtml(job.state)}">${escapeHtml(job.state)}</span>
+                  </div>
+                  <div class="scan-job-meta" style="margin-top:4px">${metaChips}</div>
+                </div>
+              </div>
+              <div class="scan-job-actions">
+                ${job.state !== "applied" ? `<button type="button" class="${isNearMiss ? "btn-teal" : "btn-ok"}" style="padding:5px 11px;font-size:12px" onclick="applySingleScanJob('${escapeHtml(job.id)}')">${applyLabel}</button>` : ""}
+                ${postBtn}
+                ${titleBtn}
+                ${skipBtn}
+              </div>
+            </div>
+            ${job.rationale ? `<div style="font-size:12.5px;color:#cbd5e1">${escapeHtml(job.rationale)}</div>` : ""}
+            ${job.doubts ? `<div class="scan-doubts-box"><strong>Doubts / Gaps:</strong> ${escapeHtml(job.doubts)}</div>` : ""}
+          </div>
+        `;
+      };
+
+      let htmlOut = "";
+      if (matches.length) {
+        htmlOut += `
+          <section class="scan-section">
+            <div class="scan-section-head">
+              <h2><span style="color:var(--mercedes)">&#9679;</span> Strong Matches <span class="badge fit-high">${matches.length}</span></h2>
+              <span class="submeta">High-fit opportunities ready to tailor and apply</span>
+            </div>
+            <div class="scan-job-list">${matches.map(j => renderJobCard(j, false)).join("")}</div>
+          </section>
+        `;
+      }
+      if (nearMisses.length) {
+        htmlOut += `
+          <section class="scan-section">
+            <div class="scan-section-head">
+              <h2><span style="color:var(--mclaren)">&#9679;</span> Notable Near-Misses &amp; Doubts <span class="badge fit-mid">${nearMisses.length}</span></h2>
+              <span class="submeta">Review gaps, apply individually, or add job titles to your search</span>
+            </div>
+            <div class="scan-job-list">${nearMisses.map(j => renderJobCard(j, true)).join("")}</div>
+          </section>
+        `;
+      }
+      container.innerHTML = htmlOut;
+    }
+
+    function toggleScanJobSelect(jobId, checked) {
+      if (checked) SELECTED_SCAN_JOBS.add(jobId);
+      else SELECTED_SCAN_JOBS.delete(jobId);
+      renderRaceControl();
+    }
+
+    function selectScanBucket(bucket) {
+      const jobs = getScanState().jobs || [];
+      jobs.forEach(j => {
+        if (j.bucket === bucket && j.state !== "applied" && j.state !== "skipped") {
+          SELECTED_SCAN_JOBS.add(j.id);
+        }
+      });
+      renderRaceControl();
+    }
+
+    function clearScanSelection() {
+      SELECTED_SCAN_JOBS.clear();
+      renderRaceControl();
+    }
+
+    function toggleShowSkippedScan(checked) {
+      SHOW_SKIPPED_SCAN = Boolean(checked);
+      renderRaceControl();
+    }
+
+    async function refreshScanState(notify = false) {
+      const res = await fetch("/api/scan");
+      if (res.status === 404) {
+        await checkBackendVersion();
+        return;
+      }
+      if (!res.ok) return;
+      STATE.scan = await res.json();
+      renderRaceControl();
+      if (notify) showToast("Race Control refreshed");
+    }
+
+    async function setScanJobState(jobId, state) {
+      const res = await fetch(`/api/scan/jobs/${encodeURIComponent(jobId)}/state`, {
+        method: "POST",
+        headers: apiHeaders(true),
+        body: JSON.stringify({ state }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("Error: " + (data.error || "Unable to update job"));
+        return;
+      }
+      if (state === "skipped") SELECTED_SCAN_JOBS.delete(jobId);
+      STATE.scan = data.scan;
+      renderRaceControl();
+    }
+
+    async function applySingleScanJob(jobId) {
+      await applyScanJobs("selected", [jobId]);
+    }
+
+    async function applyScanJobs(scope, explicitIds = null) {
+      const jobIds = explicitIds || (scope === "selected" ? [...SELECTED_SCAN_JOBS] : []);
+      const res = await fetch("/api/scan/apply", {
+        method: "POST",
+        headers: apiHeaders(true),
+        body: JSON.stringify({ scope, job_ids: jobIds }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (data.prompt && navigator.clipboard) {
+          await navigator.clipboard.writeText(data.prompt).catch(() => {});
+          showToast((data.error || "Launch failed") + " — apply prompt copied");
+        } else {
+          showToast("Error: " + (data.error || "Unable to launch apply session"));
+        }
+        return;
+      }
+      if (data.mode === "clipboard" && data.prompt && navigator.clipboard) {
+        await navigator.clipboard.writeText(data.prompt).catch(() => {});
+      }
+      if (data.scan) {
+        STATE.scan = data.scan;
+        if (explicitIds) explicitIds.forEach(id => SELECTED_SCAN_JOBS.delete(id));
+        else SELECTED_SCAN_JOBS.clear();
+        renderRaceControl();
+      }
+      showToast(data.message || `Launched ${activeAgentName()} apply session!`);
+    }
+
+    async function copyApplyPrompt() {
+      const jobIds = [...SELECTED_SCAN_JOBS];
+      const scope = jobIds.length ? "selected" : "all_matches";
+      const res = await fetch("/api/scan/apply", {
+        method: "POST",
+        headers: apiHeaders(true),
+        body: JSON.stringify({ scope, job_ids: jobIds, dry_run: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("Error: " + (data.error || "Unable to build apply prompt"));
+        return;
+      }
+      await navigator.clipboard?.writeText(data.prompt || "");
+      showToast(`Apply prompt copied for ${data.count ?? 0} job(s)!`);
+    }
+
+    async function addCustomTitleFromInput(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const title = inp.value.trim();
+      if (!title) return;
+      const ok = await addCustomTitle(title);
+      if (ok) inp.value = "";
+    }
+
+    async function addCustomTitle(title) {
+      const res = await fetch("/api/scan/titles", {
+        method: "POST",
+        headers: apiHeaders(true),
+        body: JSON.stringify({ title }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("Error: " + (data.error || "Could not add title"));
+        return false;
+      }
+      STATE.scan = data.scan;
+      renderRaceControl();
+      showToast(`Added "${title}" to search titles`);
+      return true;
+    }
+
+    async function removeCustomTitle(title) {
+      const res = await fetch("/api/scan/titles/remove", {
+        method: "POST",
+        headers: apiHeaders(true),
+        body: JSON.stringify({ title }),
+      });
+      const data = await res.json();
+      if (res.ok && data.scan) {
+        STATE.scan = data.scan;
+        renderRaceControl();
+      }
+    }
+
+    async function continueBlocker(blkId) {
+      const inp = document.getElementById(`blk-note-${blkId}`);
+      const userNote = inp ? inp.value : (BLOCKER_NOTE_DRAFTS[`blk-note-${blkId}`] || "");
+      const res = await fetch(`/api/scan/blockers/${encodeURIComponent(blkId)}/continue`, {
+        method: "POST",
+        headers: apiHeaders(true),
+        body: JSON.stringify({ user_note: userNote }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("Error: " + (data.error || "Unable to continue blocker"));
+        return;
+      }
+      delete BLOCKER_NOTE_DRAFTS[`blk-note-${blkId}`];
+      if (data.scan) {
+        STATE.scan = data.scan;
+        renderRaceControl();
+      }
+      if (data.mode === "prompt_fallback" && data.prompt && navigator.clipboard) {
+        await navigator.clipboard.writeText(data.prompt).catch(() => {});
+      }
+      showToast(data.message || "Pit-stop continued!");
+    }
+
+    async function resolveBlocker(blkId, markApplied = true) {
+      const res = await fetch(`/api/scan/blockers/${encodeURIComponent(blkId)}/resolve`, {
+        method: "POST",
+        headers: apiHeaders(true),
+        body: JSON.stringify({ mark_applied: markApplied }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("Error: " + (data.error || "Unable to resolve blocker"));
+        return;
+      }
+      delete BLOCKER_NOTE_DRAFTS[`blk-note-${blkId}`];
+      STATE.scan = data.scan;
+      renderRaceControl();
+      showToast("Pit-stop marked done");
+    }
+
+    async function clearScanResults(scope) {
+      const res = await fetch("/api/scan/clear", {
+        method: "POST",
+        headers: apiHeaders(true),
+        body: JSON.stringify({ scope }),
+      });
+      const data = await res.json();
+      if (res.ok && data.scan) {
+        if (scope === "all") SELECTED_SCAN_JOBS.clear();
+        STATE.scan = data.scan;
+        renderRaceControl();
+        showToast(scope === "all" ? "Cleared scan board (kept custom titles)" : "Cleared finished scan items");
+      }
+    }
+
+    setInterval(() => {
+      const scan = getScanState();
+      const st = (scan.active_scan && scan.active_scan.status) || "idle";
+      const waitingCnt = (scan.counts && scan.counts.waiting_blockers) || 0;
+      if (ACTIVE_TAB === "scan" || ["scanning", "applying", "blocked"].includes(st) || waitingCnt > 0) {
+        refreshScanState(false);
+      }
+    }, 4000);
+
+    document.addEventListener("keydown", ev => {
+      if (ev.key === "Escape") {
+        closeModal();
+        closeScanModal();
+      }
+    });
+
+    loadState();
+  </script>
+</body>
+</html>

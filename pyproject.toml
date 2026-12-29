@@ -1,0 +1,42 @@
+[project]
+name = "cv-tailor"
+version = "0.1.0"
+description = "Agent-powered bilingual CV and cover letter tailoring pipeline with programmatic truthfulness verification and ATS-friendly PDF/DOCX export."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+keywords = ["cv", "resume", "cover-letter", "job-search", "ats", "ai-agent"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Environment :: Console",
+    "Topic :: Office/Business",
+]
+dependencies = [
+    "beautifulsoup4>=4.12.3",
+    "httpx>=0.28.1",
+    "jinja2>=3.1.4",
+    "openpyxl>=3.1.5",
+    "pydantic>=2.10.0",
+    "pypdf>=5.1.0",
+    "python-docx>=1.1.2",
+    "pyyaml>=6.0.2",
+    "rich>=13.9.0",
+    "typer>=0.15.0",
+]
+
+[project.scripts]
+cv-tailor = "cv_tailor.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cv_tailor"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]

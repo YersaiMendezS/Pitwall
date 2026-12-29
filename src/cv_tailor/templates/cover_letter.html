@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ cv.contact.full_name }} — Cover Letter ({{ letter.meta.company }})</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 0.65in 0.75in;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans", "Liberation Sans", Arial, Helvetica, sans-serif;
+      font-size: 10pt;
+      line-height: 1.5;
+      color: #1f2933;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    a {
+      color: #1b365d;
+      text-decoration: none;
+    }
+
+    header.letter-header {
+      padding-bottom: 10pt;
+      margin-bottom: 18pt;
+      border-bottom: 1.5pt solid #1b365d;
+    }
+
+    header.letter-header h1 {
+      font-size: 18pt;
+      font-weight: 700;
+      color: #1b365d;
+      line-height: 1.15;
+    }
+
+    .headline {
+      font-size: 10pt;
+      font-weight: 600;
+      color: #334e68;
+      margin-top: 2pt;
+    }
+
+    .contact-row {
+      margin-top: 5pt;
+      font-size: 8.6pt;
+      color: #486581;
+    }
+
+    .contact-row .sep {
+      margin: 0 5pt;
+      color: #9fb3c8;
+    }
+
+    .letter-meta {
+      margin-bottom: 16pt;
+      font-size: 9.6pt;
+      color: #334e68;
+    }
+
+    .letter-date {
+      margin-bottom: 10pt;
+      font-weight: 500;
+    }
+
+    .recipient-block {
+      line-height: 1.4;
+    }
+
+    .salutation {
+      font-weight: 600;
+      color: #102a43;
+      margin-bottom: 12pt;
+    }
+
+    p.body-p {
+      margin-bottom: 11pt;
+      text-align: left;
+      color: #1f2933;
+    }
+
+    .sign-off {
+      margin-top: 18pt;
+    }
+
+    .signature-name {
+      margin-top: 10pt;
+      font-weight: 700;
+      color: #1b365d;
+      font-size: 10.5pt;
+    }
+  </style>
+</head>
+<body>
+  <header class="letter-header">
+    <h1>{{ cv.contact.full_name }}</h1>
+    <div class="headline">{{ cv.headline }}</div>
+    <div class="contact-row">
+      <div>
+        <span>{{ cv.contact.location }}</span><span class="sep">|</span><a href="mailto:{{ cv.contact.email }}">{{ cv.contact.email }}</a><span class="sep">|</span><span>{{ cv.contact.phone }}</span>
+      </div>
+      {% if contact_links %}
+      <div>
+        {% for label, url in contact_links %}
+          {% if not loop.first %}<span class="sep">|</span>{% endif %}<a href="{{ url }}">{{ display_url(url) }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main>
+    <div class="letter-meta">
+      <div class="letter-date">{{ formatted_date }}</div>
+      <div class="recipient-block">
+        <div><strong>{{ letter.recipient }}</strong></div>
+        <div>{{ letter.meta.company }}</div>
+        <div>{{ letter.meta.role_title }}</div>
+      </div>
+    </div>
+
+    <div class="salutation">{{ letter.salutation }}</div>
+
+    <p class="body-p">{{ letter.opening }}</p>
+
+    {% for paragraph in letter.body_paragraphs %}
+      <p class="body-p">{{ paragraph }}</p>
+    {% endfor %}
+
+    <p class="body-p">{{ letter.closing }}</p>
+
+    <div class="sign-off">
+      <div>{{ letter.sign_off }}</div>
+      <div class="signature-name">{{ cv.contact.full_name }}</div>
+    </div>
+  </main>
+</body>
+</html>

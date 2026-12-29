@@ -1,0 +1,364 @@
+# Master CV — Single Source of Truth (Bilingual EN / ES)
+# Copy this file to data/master_cv.yaml and replace with your own verified details.
+# Validate after edits with: uv run cv-tailor validate-master
+
+personal:
+  full_name: "Alex Rivera"
+  ascii_name: "Alex Rivera"
+  email: "alex.rivera@example.com"
+  phone: "+1 555 010 2030"
+  # Optional fields used strictly for job-portal autofills (never copied into tailored PDFs/DOCX)
+  gender: "Prefer not to say"
+  date_of_birth: "1999-05-14"
+  location:
+    en: "Austin, TX, USA"
+    es: "Austin, TX, EE. UU."
+  links:
+    portfolio: "https://alexrivera.example.dev/"
+    github: "https://github.com/alexrivera-dev"
+    linkedin: "https://www.linkedin.com/in/alexrivera-dev"
+
+logistics:
+  work_authorization:
+    en: "Authorized to work without sponsorship"
+    es: "Autorizado para trabajar sin patrocinio"
+  availability:
+    en: "Immediate (Full-time)"
+    es: "Inmediata (Tiempo completo)"
+  work_mode:
+    en: "Open to On-site, Hybrid, and Remote; open to relocation"
+    es: "Disponible para modalidad Presencial, Híbrida y Remota; disponible para reubicación"
+  salary_expectation: "$75,000 – $85,000 USD gross/year"
+  target_roles:
+    - "Junior Software Engineer"
+    - "Backend Developer"
+    - "Full-Stack Developer"
+    - ".NET / C# Developer"
+    - "Web Developer"
+    - "Recent Graduate / Trainee"
+  languages:
+    - name:
+        en: "Spanish"
+        es: "Español"
+      level:
+        en: "Native"
+        es: "Nativo"
+    - name:
+        en: "English"
+        es: "Inglés"
+      level:
+        en: "C1 Advanced (Full Professional Proficiency)"
+        es: "C1 Avanzado (Dominio Profesional Completo)"
+
+summaries:
+  general_swe:
+    en: >-
+      Recent Software Engineering graduate focused on building reliable backend systems, clean
+      web applications, and well-structured relational databases. Experienced collaborating in
+      Agile teams across code reviews, automated deployments, and root-cause debugging
+      to turn business needs into maintainable production software. Bilingual (Spanish Native,
+      English C1) with foundational certifications in networking and cybersecurity.
+    es: >-
+      Ingeniero en Desarrollo y Gestión de Software recién egresado, enfocado en construir sistemas
+      backend confiables, aplicaciones web limpias y bases de datos relacionales bien estructuradas.
+      Con experiencia práctica colaborando en equipos ágiles en revisiones de código, despliegues
+      automatizados y depuración de incidencias en producción para convertir necesidades del
+      negocio en software mantenible. Bilingüe (Español nativo, Inglés C1) con bases certificadas
+      en redes y ciberseguridad.
+  backend_dotnet:
+    en: >-
+      Backend-oriented Software Engineer focused on designing clean, maintainable service
+      architectures and relational data models that hold up under real operational demands.
+      Hands-on experience delivering unit-tested .NET components, automating release workflows,
+      and resolving complex production issues in Agile teams. Bilingual (Spanish Native,
+      English C1).
+    es: >-
+      Ingeniero de Software con enfoque en backend, dedicado a diseñar arquitecturas limpias y
+      modelos de datos relacionales confiables para entornos operativos reales. Experiencia
+      práctica desarrollando componentes probados en .NET, automatizando flujos de despliegue y
+      resolviendo incidencias técnicas complejas en equipos ágiles. Inglés C1 avanzado.
+  fullstack_web:
+    en: >-
+      Full-Stack Software Engineer passionate about pairing responsive, user-friendly web
+      interfaces with dependable backend APIs and structured databases. Experienced delivering
+      reusable component libraries, optimizing web performance, and iterating closely with project
+      leads in fast-moving Agile teams. Bilingual (Spanish Native, English C1).
+    es: >-
+      Ingeniero de Software Full-Stack enfocado en conectar interfaces web responsivas e intuitivas
+      con APIs backend confiables y bases de datos bien estructuradas. Experiencia entregando
+      componentes reutilizables, optimizando rendimiento web e iterando de cerca con líderes de
+      proyecto en equipos ágiles. Inglés C1 avanzado.
+
+experience:
+  - id: "exp_northstar"
+    company: "Northstar Logistics Systems"
+    project:
+      en: "Operations Management Platform"
+      es: "Plataforma de Gestión Operativa"
+    title:
+      en: "Software Developer (Intern)"
+      es: "Desarrollador de Software (Becario)"
+    location:
+      en: "Hybrid (Austin, TX, USA)"
+      es: "Híbrido (San José, Costa Rica)"
+    start_date: "2025-09"
+    end_date: "2026-05"
+    tags: ["backend", "dotnet", "csharp", "clean-architecture", "cqrs", "devops", "ci-cd", "debugging", "scrum", "sql"]
+    bullets:
+      - id: "north_01"
+        en: "Designed, coded, and unit-tested scalable backend components for an Operations Management Platform using C#, .NET, Clean Architecture, and CQRS for enterprise database integration."
+        es: "Diseñé, programé y realicé pruebas unitarias de componentes backend escalables para una Plataforma de Gestión Operativa utilizando C#, .NET, Clean Architecture y CQRS integrados a bases de datos relacionales."
+        skills: ["C#", ".NET", "Clean Architecture", "CQRS", "Unit Testing", "SQL"]
+        tags: ["backend", "architecture", "testing", "database"]
+      - id: "north_02"
+        en: "Participated in configuring automated CI/CD pipelines using Azure DevOps (Repos), streamlining deployments across quality stages."
+        es: "Participé en la configuración de flujos automatizados de CI/CD con Azure DevOps (Repos), optimizando despliegues entre etapas de calidad."
+        skills: ["Azure DevOps", "CI/CD Pipelines", "Git"]
+        tags: ["devops", "ci-cd", "deployment"]
+      - id: "north_03"
+        en: "Debugged complex system issues and provided L3 technical support, delivering reliable code fixes for operational incidents."
+        es: "Depuré incidencias complejas del sistema y brindé soporte técnico nivel L3, implementando correcciones de código confiables."
+        skills: ["C#", ".NET"]
+        tags: ["debugging", "reliability", "maintenance"]
+      - id: "north_04"
+        en: "Collaborated within an Agile (Scrum) team through peer code reviews and pull request management to translate stakeholder requirements into production features."
+        es: "Colaboré en un entorno Ágil (Scrum) mediante revisiones de código y gestión de pull requests para traducir requerimientos en funcionalidades robustas."
+        skills: ["Agile", "Scrum", "Git", "Azure DevOps"]
+        tags: ["collaboration", "agile", "code-review"]
+
+  - id: "exp_brightleaf"
+    company: "Brightleaf Digital Studio"
+    project:
+      en: "Patient Portal Web Platform"
+      es: "Plataforma Web de Portal para Pacientes"
+    title:
+      en: "Frontend Developer (Contract)"
+      es: "Desarrollador Frontend (Proyecto)"
+    location:
+      en: "Remote"
+      es: "Remoto"
+    start_date: "2024-12"
+    end_date: "2025-02"
+    tags: ["frontend", "fullstack", "react", "nextjs", "ssr", "seo", "ui", "agile", "javascript", "typescript"]
+    bullets:
+      - id: "bright_01"
+        en: "Built a high-performance, responsive customer web platform for a clinic portal using Next.js and React."
+        es: "Desarrollé una plataforma web responsiva de alto rendimiento para un portal clínico utilizando Next.js y React."
+        skills: ["Next.js", "React", "Responsive Design", "HTML5", "CSS3", "JavaScript"]
+        tags: ["frontend", "web", "responsive"]
+      - id: "bright_02"
+        en: "Engineered a library of reusable UI components to accelerate development and enforce visual consistency across devices."
+        es: "Diseñé una librería de componentes de UI reutilizables para agilizar el desarrollo y mantener consistencia visual multiplataforma."
+        skills: ["React", "Next.js", "Responsive Design"]
+        tags: ["frontend", "components", "architecture"]
+      - id: "bright_03"
+        en: "Optimized page load speeds and SEO performance by implementing Server-Side Rendering (SSR)."
+        es: "Optimicé los tiempos de carga y el posicionamiento SEO mediante Server-Side Rendering (SSR)."
+        skills: ["Next.js", "Server-Side Rendering (SSR)"]
+        tags: ["performance", "seo", "ssr"]
+      - id: "bright_04"
+        en: "Partnered directly with project leads in rapid Agile iterations to refine user stories and deploy frontend updates."
+        es: "Trabajé directamente con los líderes del proyecto en iteraciones ágiles rápidas para refinar historias de usuario y lanzar actualizaciones."
+        skills: ["Agile", "Scrum"]
+        tags: ["agile", "collaboration"]
+
+  - id: "exp_cloudbridge"
+    company: "CloudBridge Solutions"
+    project:
+      en: "Administrative Web Portal"
+      es: "Portal Web Administrativo"
+    title:
+      en: "Software Developer (Intern)"
+      es: "Desarrollador de Software (Becario)"
+    location:
+      en: "Austin, TX, USA (On-site)"
+      es: "San José, Costa Rica (Presencial)"
+    start_date: "2024-05"
+    end_date: "2024-08"
+    tags: ["dotnet", "blazor", "frontend", "backend", "testing", "api", "devops"]
+    bullets:
+      - id: "bridge_01"
+        en: "Developed component-level web features for an administrative platform using Blazor WebAssembly and .NET."
+        es: "Desarrollé funcionalidades a nivel de componentes para una plataforma administrativa con Blazor WebAssembly y .NET."
+        skills: ["Blazor WebAssembly", ".NET", "C#"]
+        tags: ["frontend", "dotnet", "web"]
+      - id: "bridge_02"
+        en: "Executed unit testing and backend REST API integration using NSwag to safeguard pre-release quality."
+        es: "Ejecuté pruebas unitarias e integración con APIs REST backend (NSwag) para asegurar calidad previo a producción."
+        skills: ["Unit Testing", "RESTful APIs", "NSwag"]
+        tags: ["testing", "api", "quality"]
+      - id: "bridge_03"
+        en: "Tracked sprint milestones, bugs, and release tasks in Azure DevOps Boards."
+        es: "Gestioné hitos de sprint, defectos y tareas de lanzamiento en Azure DevOps Boards."
+        skills: ["Azure DevOps", "Agile", "Scrum"]
+        tags: ["devops", "agile", "tracking"]
+
+projects:
+  - id: "proj_supabase_collab"
+    name:
+      en: "Independent Collaborative Web & Backend Platform"
+      es: "Desarrollo Colaborativo Independiente Web y Backend"
+    role:
+      en: "Independent Backend & Full-Stack Contributor"
+      es: "Colaborador Independiente Backend y Full-Stack"
+    start_date: "2026-05"
+    end_date: "present"
+    include_by_default: false
+    usage_note: "Include when PostgreSQL, Supabase, or Next.js collaboration strengthens JD alignment."
+    tags: ["postgresql", "supabase", "nextjs", "javascript", "fullstack"]
+    bullets:
+      - id: "supa_01"
+        en: "Collaborated on web and backend features using PostgreSQL, Supabase, Next.js, and JavaScript focused on relational schema design and API integrations."
+        es: "Colaboré en funcionalidades web y backend usando PostgreSQL, Supabase, Next.js y JavaScript enfocadas en diseño de esquemas relacionales e integraciones."
+        skills: ["PostgreSQL", "Supabase", "Next.js", "JavaScript"]
+        tags: ["database", "fullstack"]
+
+  - id: "proj_focus_timer"
+    name:
+      en: "Desktop Focus Timer Utility"
+      es: "Utilidad de Escritorio para Enfoque y Temporizador"
+    role:
+      en: "Solo Developer"
+      es: "Desarrollador Independiente"
+    start_date: "2026-03"
+    end_date: "2026-04"
+    include_by_default: false
+    usage_note: "Include when desktop tooling or scripting strengthens JD alignment."
+    tags: ["desktop", "productivity", "tooling"]
+    bullets:
+      - id: "timer_01"
+        en: "Built a lightweight desktop productivity timer utility focused on low-overhead workflow ergonomics."
+        es: "Desarrollé una utilidad de escritorio ligera para gestión de tiempo enfocada en ergonomía de flujo de trabajo."
+        skills: ["Git"]
+        tags: ["desktop", "utility"]
+
+education:
+  - id: "edu_state_bs"
+    institution: "Metro State Technological University"
+    degree:
+      en: "B.S. in Software Engineering and Management"
+      es: "Ingeniería en Desarrollo y Gestión de Software"
+    location:
+      en: "Austin, TX, USA"
+      es: "San José, Costa Rica"
+    start_date: "2024-09"
+    end_date: "2026-04"
+    status:
+      en: "Graduated"
+      es: "Egresado"
+
+  - id: "edu_state_as"
+    institution: "Metro State Technological University"
+    degree:
+      en: "Associate Degree in Cross-Platform Software Development"
+      es: "TSU en Desarrollo de Software Multiplataforma"
+    location:
+      en: "Austin, TX, USA"
+      es: "San José, Costa Rica"
+    start_date: "2022-09"
+    end_date: "2024-08"
+    status:
+      en: "Graduated"
+      es: "Titulado"
+
+certifications:
+  - id: "cert_sfc"
+    name:
+      en: "Scrum Fundamentals Certified (SFC)"
+      es: "Scrum Fundamentals Certified (SFC)"
+    issuer: "SCRUMstudy"
+    date: "2025-05"
+    tags: ["agile", "scrum"]
+
+  - id: "cert_netdef"
+    name:
+      en: "Network Defense and Cybersecurity"
+      es: "Defensa de Redes y Ciberseguridad (Network Defense)"
+    issuer: "Cisco Networking Academy"
+    date: "2024-10"
+    tags: ["security", "networking"]
+
+  - id: "cert_ccna"
+    name:
+      en: "CCNAv7: Switching, Routing, and Wireless Essentials"
+      es: "CCNAv7: Switching, Routing, and Wireless Essentials"
+    issuer: "Cisco Networking Academy"
+    date: "2023-06"
+    tags: ["networking"]
+
+skills:
+  - id: "skill_backend"
+    category:
+      en: "Backend & .NET"
+      es: "Backend y .NET"
+    items:
+      - name: "C#"
+        aliases: ["CSharp"]
+      - name: ".NET"
+        aliases: [".NET 8", ".NET Core"]
+      - name: "ASP.NET Core"
+        aliases: ["ASP.NET"]
+      - name: "Entity Framework Core"
+        aliases: ["EF Core"]
+      - name: "RESTful APIs"
+        aliases: ["REST APIs", "APIs REST", "REST"]
+      - name: "MediatR"
+      - name: "FluentValidation"
+      - name: "NSwag"
+
+  - id: "skill_arch"
+    category:
+      en: "Architecture & Testing"
+      es: "Arquitectura y Pruebas"
+    items:
+      - name: "Clean Architecture"
+      - name: "CQRS"
+      - name: "SOLID"
+      - name: "Dependency Injection"
+        aliases: ["Inyección de Dependencias"]
+      - name: "Unit Testing"
+        aliases: ["Pruebas Unitarias"]
+      - name: "Agile"
+        aliases: ["Ágil", "Agile Methodologies"]
+      - name: "Scrum"
+
+  - id: "skill_data_devops"
+    category:
+      en: "Databases & DevOps"
+      es: "Bases de Datos y DevOps"
+    items:
+      - name: "SQL"
+      - name: "SQL Server"
+      - name: "PostgreSQL"
+      - name: "Supabase"
+      - name: "Azure DevOps"
+      - name: "CI/CD"
+        aliases: ["CI/CD Pipelines"]
+      - name: "Git"
+      - name: "Postman"
+
+  - id: "skill_frontend"
+    category:
+      en: "Frontend & Web"
+      es: "Frontend y Web"
+    items:
+      - name: "React"
+      - name: "Next.js"
+      - name: "Blazor WebAssembly"
+        aliases: ["Blazor"]
+      - name: "TypeScript"
+      - name: "JavaScript"
+      - name: "Server-Side Rendering (SSR)"
+        aliases: ["SSR"]
+      - name: "HTML5"
+      - name: "CSS3"
+      - name: "Responsive Design"
+        aliases: ["Diseño Responsivo", "Responsive UI"]
+
+  - id: "skill_security"
+    category:
+      en: "Networking & Security"
+      es: "Redes y Seguridad"
+    items:
+      - name: "Network Defense"
+        aliases: ["Cybersecurity", "Ciberseguridad"]

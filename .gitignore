@@ -1,0 +1,20 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Temp / preview artifacts
+*.tmp
+*.html
+!src/cv_tailor/templates/*.html
+/tmp_preview/
+
+# Personal data & local workspace config (use *.example.* templates instead)
+data/master_cv.yaml
+cv-tailor.toml
+applications/
+.env
+*.env

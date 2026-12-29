@@ -1,0 +1,58 @@
+# cv-tailor configuration template
+# Copy to cv-tailor.toml and customize for your local setup.
+# Environment overrides:
+#   CV_TAILOR_EXPORT_DIR, CV_TAILOR_APPLICATIONS_DIR,
+#   CV_TAILOR_DISABLE_EXPORT, CV_TAILOR_DISABLE_EMAIL
+
+applications_dir = "applications"
+# Optional cloud/sync export directory (e.g., "~/GoogleDrive/you@example.com/Applications")
+export_dir = ""
+export_enabled = false
+export_include_docx = true
+export_include_report = false
+export_sync_tracker = true
+
+default_build_docx = true
+default_doc_label = "CV"
+
+max_company_slug_len = 24
+max_role_slug_len = 32
+max_company_file_len = 22
+max_role_file_len = 30
+
+[agent]
+# Pluggable CLI agent launched from PitWall (never uses shell=True).
+# Presets: "auto" | "antigravity" | "claude" | "codex" | "gemini" | "opencode" | "custom" | "clipboard"
+# "auto" picks the first installed CLI on PATH and falls back to "clipboard" (copy prompt).
+preset = "auto"
+name = ""
+# Custom argv templates (used when preset = "custom", or to override a preset).
+# Supported placeholders: {bin}, {prompt}, {session_id}, {session_title}
+command = []
+resume_command = []
+continue_command = []
+# Terminal emulator: "auto" | "foot" | "kitty" | "alacritty" | "ghostty" | "wezterm" | "gnome-terminal" | "konsole" | "xfce4-terminal" | "none"
+terminal = "auto"
+# Browser MCP guidance embedded in generated prompts:
+# "auto" | "brave-devtools" | "playwright" | "chrome-devtools" | "manual"
+browser_tool = "auto"
+
+# Example custom agent:
+# preset = "custom"
+# name = "My Agent"
+# command = ["my-agent", "--prompt", "{prompt}"]
+# resume_command = ["my-agent", "--resume", "{session_id}", "--prompt", "{prompt}"]
+# continue_command = ["my-agent", "--continue", "--prompt", "{prompt}"]
+
+[email]
+# Strict read-only IMAP sync (never sends, replies, deletes, or marks emails read).
+# Credentials are stored outside this repo in ~/.config/cv-tailor/email.env (chmod 600).
+enabled = false
+imap_host = "imap.gmail.com"
+imap_port = 993
+mailbox = "INBOX"
+lookback_days = 14
+max_messages_per_sync = 200
+auto_apply_statuses = ["received", "viewed"]
+auto_apply_min_confidence = 0.85
+credentials_file = "~/.config/cv-tailor/email.env"
